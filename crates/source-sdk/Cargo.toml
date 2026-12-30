@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+af-archive.workspace = true
 af-media-model.workspace = true
 jiff.workspace = true
 serde.workspace = true

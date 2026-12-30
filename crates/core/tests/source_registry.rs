@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use af_core::{SourceRegistry, SourceRegistryError};
-use af_source_sdk::testing::DummyAdapter;
+use af_source_sdk::{testing::DummyAdapter, SourceId};
 
 fn registry_with(ids: &[&str]) -> SourceRegistry {
     let mut registry = SourceRegistry::default();
@@ -19,7 +19,7 @@ fn registers_and_lists_independent_sources() {
     let ids: Vec<_> = registry.iter().map(|a| a.manifest().id.as_str()).collect();
     assert_eq!(ids, ["dummy-one", "dummy-two"]);
     assert_eq!(
-        registry.get("dummy-one").unwrap().manifest().id,
+        registry.get("dummy-one").unwrap().manifest().id.as_str(),
         "dummy-one"
     );
 }
@@ -30,7 +30,7 @@ fn rejects_a_duplicate_source_id() {
     assert_eq!(
         registry.register(Arc::new(DummyAdapter::new("dummy-one"))),
         Err(SourceRegistryError::AlreadyRegistered(
-            "dummy-one".to_string()
+            SourceId::new("dummy-one").unwrap()
         ))
     );
 }

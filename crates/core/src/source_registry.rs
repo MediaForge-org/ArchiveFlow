@@ -1,20 +1,20 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use af_source_sdk::SourceAdapter;
+use af_source_sdk::{SourceAdapter, SourceId};
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum SourceRegistryError {
     #[error("source \"{0}\" is already registered")]
-    AlreadyRegistered(String),
+    AlreadyRegistered(SourceId),
 }
 
 /// Registers and looks up source adapters by manifest id. Adding a source
 /// must never require a change in this file.
 #[derive(Default)]
 pub struct SourceRegistry {
-    adapters: BTreeMap<String, Arc<dyn SourceAdapter>>,
+    adapters: BTreeMap<SourceId, Arc<dyn SourceAdapter>>,
 }
 
 impl SourceRegistry {

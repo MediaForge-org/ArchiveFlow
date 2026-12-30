@@ -1,0 +1,59 @@
+{
+  "sourceSummary": {
+    "valid": [
+      {
+        "sourceId": "dummy",
+        "displayName": "Dummy Source",
+        "capabilities": ["posts", "stories"]
+      },
+      {
+        "sourceId": "dummy",
+        "displayName": "Dummy Source",
+        "capabilities": []
+      }
+    ],
+    "invalid": [
+      {
+        "sourceId": "dummy",
+        "displayName": "Dummy Source"
+      },
+      {
+        "sourceId": 1,
+        "displayName": "Dummy Source",
+        "capabilities": []
+      },
+      {
+        "sourceId": "dummy",
+        "displayName": "Dummy Source",
+        "capabilities": [1]
+      },
+      null
+    ]
+  },
+  "contentReference": {
+    "valid": [
+      {
+        "sourceId": "dummy",
+        "sourceContentId": "c1",
+        "sourceAccountId": "42"
+      },
+      {
+        "sourceId": "dummy",
+        "sourceContentId": "c1",
+        "sourceAccountId": null
+      }
+    ],
+    "invalid": [
+      {
+        "sourceId": "dummy",
+        "sourceAccountId": "42"
+      },
+      {
+        "sourceId": "dummy",
+        "sourceContentId": "c1",
+        "sourceAccountId": 42
+      },
+      "c1"
+    ]
+  }
+}

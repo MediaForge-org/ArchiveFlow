@@ -1,5 +1,6 @@
 //! Reference adapter for tests: a generic source that is not a real platform.
 
+use af_archive::SourceId;
 use af_media_model::MediaCandidate;
 use jiff::Timestamp;
 
@@ -17,9 +18,10 @@ impl DummyAdapter {
     pub fn new(id: &str) -> Self {
         Self {
             manifest: SourceManifest {
-                id: id.to_string(),
+                id: SourceId::new(id).expect("valid test source id"),
                 display_name: "Dummy Source".to_string(),
                 adapter_api_version: "0.1.0".to_string(),
+                adapter_version: "0.1.0".to_string(),
             },
         }
     }
@@ -31,7 +33,7 @@ impl SourceAdapter for DummyAdapter {
     }
 
     fn capabilities(&self) -> SourceCapabilities {
-        SourceCapabilities::from_iter([Capability::Posts])
+        SourceCapabilities::from_iter([Capability::POSTS])
     }
 
     fn session_state(&self) -> SessionState {
@@ -70,11 +72,7 @@ impl SourceAdapter for DummyAdapter {
         _source_content_id: &str,
     ) -> Result<NormalizedMetadata, SourceError> {
         Ok(NormalizedMetadata {
-            core: CoreMetadata {
-                caption: None,
-                published_at: Timestamp::UNIX_EPOCH,
-                language: None,
-            },
+            core: CoreMetadata::default(),
             source: Default::default(),
             raw: None,
         })
@@ -104,8 +102,8 @@ mod tests {
     fn contract_is_implementable_by_a_generic_source() {
         let adapter: Box<dyn SourceAdapter> = Box::new(DummyAdapter::new("dummy"));
 
-        assert_eq!(adapter.manifest().id, "dummy");
-        assert!(adapter.capabilities().supports(Capability::Posts));
+        assert_eq!(adapter.manifest().id.as_str(), "dummy");
+        assert!(adapter.capabilities().supports(&Capability::POSTS));
         assert_eq!(adapter.session_state(), SessionState::Unauthenticated);
 
         let account = adapter.discover_account("someone").unwrap();

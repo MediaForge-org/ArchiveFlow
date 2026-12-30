@@ -1,12 +1,14 @@
 use af_archive::{ContentItemId, SourceAccountId};
+use af_media_model::ContentKind;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
+/// Whether the source still offers the item. Says nothing about downloads:
+/// those are tracked by media assets, archive locations and tasks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ContentItemStatus {
-    Discovered,
-    Acquired,
+    Available,
     /// Content that disappeared upstream is kept locally, not deleted.
     MissingRemote,
 }
@@ -19,6 +21,7 @@ pub struct ContentItem {
     pub source_account_id: SourceAccountId,
     /// The source's own id for this content, kept separate from `id`.
     pub source_content_id: String,
+    pub kind: ContentKind,
     pub status: ContentItemStatus,
     pub published_at: Timestamp,
     pub discovered_at: Timestamp,

@@ -51,6 +51,7 @@ typed_ids! {
     MediaAssetId => MediaAsset,
     PhysicalBlobId => PhysicalBlob,
     TaskJobId => TaskJob,
+    RelationshipId => Relationship,
 }
 
 #[cfg(test)]

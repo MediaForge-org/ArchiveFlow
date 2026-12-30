@@ -6,12 +6,22 @@
 
 mod archive_identity;
 mod content_item;
+mod metadata;
+mod provenance;
 mod relationship;
 mod source_account;
+mod source_descriptor;
 mod source_registry;
+mod sync_diff;
 
 pub use archive_identity::ArchiveIdentity;
 pub use content_item::{ContentItem, ContentItemStatus};
+pub use metadata::{
+    ContentMetadata, InvalidRating, Rating, RawPayloadRef, SourceMetadata, UserMetadata,
+};
+pub use provenance::{DownloadProvenance, Provenance};
 pub use relationship::{Relationship, RelationshipKind};
 pub use source_account::{SourceAccount, UsernameHistoryEntry};
+pub use source_descriptor::SourceDescriptor;
 pub use source_registry::{SourceRegistry, SourceRegistryError};
+pub use sync_diff::SyncDiff;
