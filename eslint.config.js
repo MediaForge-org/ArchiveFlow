@@ -7,6 +7,7 @@ import prettierConfig from "eslint-config-prettier";
 export default tseslint.config(
   {
     ignores: [
+      "artifacts/**",
       "**/dist/**",
       "**/build/**",
       "**/target/**",

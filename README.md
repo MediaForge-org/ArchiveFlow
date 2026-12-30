@@ -95,6 +95,20 @@ Run the format, lint, type and test checks for both sides:
 pnpm check
 ```
 
+## Release artifacts and CI
+
+```bash
+pnpm run package   # release builds of app, native host and extension in artifacts/
+```
+
+The script copies only named files, rejects anything that looks like a
+credential and writes SHA-256 checksums. The Rust version is pinned in
+`rust-toolchain.toml`, all dependencies in the lockfiles.
+
+The CI runs all checks, the browser tests and the packaging for every pull
+request, and `main` accepts only pull requests that passed. The artifacts of a
+run can be downloaded for 14 days. They are Linux builds without an installer.
+
 ## Contributing a new source
 
 1. Create the crate `sources/<name>/`, depending only on `af-source-sdk` and

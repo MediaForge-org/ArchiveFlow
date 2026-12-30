@@ -11,6 +11,7 @@
   "packageManager": "pnpm@11.22.0",
   "scripts": {
     "build": "pnpm -r --if-present run build",
+    "package": "node scripts/package.js",
     "dev:desktop": "cargo build -p af-native-host && cargo run -p af-desktop",
     "dev:extension-instagram": "pnpm --filter @archiveflow/extension-instagram run dev",
     "lint": "eslint . --max-warnings=0",
