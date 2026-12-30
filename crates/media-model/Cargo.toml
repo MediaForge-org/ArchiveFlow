@@ -1,0 +1,13 @@
+[package]
+name = "af-media-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+af-archive.workspace = true
+jiff.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

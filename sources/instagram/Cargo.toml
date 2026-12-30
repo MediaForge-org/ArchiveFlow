@@ -1,0 +1,13 @@
+[package]
+name = "af-source-instagram"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+af-media-model.workspace = true
+af-source-sdk.workspace = true
+jiff.workspace = true
+
+[dev-dependencies]
+af-core.workspace = true

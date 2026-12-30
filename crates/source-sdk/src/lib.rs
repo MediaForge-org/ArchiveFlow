@@ -1,0 +1,29 @@
+//! Versioned contract every source adapter implements.
+//!
+//! This crate depends on no concrete source. Adding a source must never
+//! require a change here or in any consumer of `SourceAdapter`.
+
+mod adapter;
+mod cancellation;
+mod capabilities;
+mod discovery;
+mod error;
+mod health;
+mod manifest;
+mod metadata;
+mod pagination;
+mod rate_policy;
+mod session;
+pub mod testing;
+
+pub use adapter::SourceAdapter;
+pub use cancellation::CancellationToken;
+pub use capabilities::{Capability, SourceCapabilities};
+pub use discovery::{DiscoveredAccount, DiscoveredContentItem};
+pub use error::{SourceError, SourceErrorCode};
+pub use health::{HealthDiagnostics, HealthState};
+pub use manifest::SourceManifest;
+pub use metadata::{CoreMetadata, NormalizedMetadata};
+pub use pagination::{Page, PaginationCursor};
+pub use rate_policy::RatePolicyHint;
+pub use session::SessionState;

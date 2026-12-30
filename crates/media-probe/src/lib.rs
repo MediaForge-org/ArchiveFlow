@@ -6,16 +6,9 @@
 //! later package; this crate only fixes the shared contract and result
 //! shape so Task Engine / Archive can depend on it now.
 
+use af_media_model::MediaKind;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum MediaKind {
-    Image,
-    Video,
-    Audio,
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MediaProbeResult {

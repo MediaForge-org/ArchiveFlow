@@ -1,6 +1,5 @@
 packages:
-  - "apps/*"
+  - "apps/extension-*"
   - "packages/*"
-  - "sources/*"
 allowBuilds:
   esbuild: true

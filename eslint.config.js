@@ -11,7 +11,6 @@ export default tseslint.config(
       "**/build/**",
       "**/target/**",
       "**/node_modules/**",
-      "**/src-tauri/target/**",
       "**/.vite/**",
       "**/coverage/**",
     ],
@@ -39,20 +38,14 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      "packages/core/**/*.{ts,tsx}",
-      "packages/search/**/*.{ts,tsx}",
-      "packages/ui/**/*.{ts,tsx}",
-      "packages/protocol/**/*.{ts,tsx}",
-      "apps/desktop/src/**/*.{ts,tsx}",
-    ],
+    files: ["packages/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: "BinaryExpression[operator=/^(===|!==|==|!=)$/][left.property.name='source']",
           message:
-            "No source-name branching in shared/core code. Branch on capabilities()/UI-Slots, not on source identity strings (Architecture Guardrail).",
+            "No source-name branching in shared code. Branch on capabilities, not on source identity strings (Architecture Guardrail).",
         },
       ],
     },

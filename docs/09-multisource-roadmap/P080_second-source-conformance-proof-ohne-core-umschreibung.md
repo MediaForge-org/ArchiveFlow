@@ -65,7 +65,7 @@ Keine echte TikTok/X/Reddit-Netzwerkintegration; der Zweck ist der Architekturbe
 
 - Keine Source-Hardcodes im Core.
 - Öffentliche Interfaces typisiert, dokumentiert und getestet.
-- Keine blockierenden File/Network-Operationen im React-Thread.
+- Keine blockierenden File/Network-Operationen im UI-Thread.
 - DB-Änderungen nur über Migrationen.
 - Auditierbare Zustandsänderungen und stabile Fehlercodes.
 
