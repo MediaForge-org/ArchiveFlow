@@ -1,0 +1,18 @@
+[package]
+name = "af-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ArchiveFlow Desktop — source-neutral social media archive manager"
+
+[[bin]]
+name = "archiveflow"
+path = "src/main.rs"
+
+[dependencies]
+af-hashing.workspace = true
+eframe.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true

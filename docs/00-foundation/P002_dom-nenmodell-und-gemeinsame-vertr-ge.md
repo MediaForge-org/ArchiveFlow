@@ -16,12 +16,12 @@ Definiere stabile, serialisierbare Kernmodelle für Accounts, Media, Carousel-El
 Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-first Desktop-Anwendung für langfristige Social-Media-Archive mit optionalen Browser-Companions. **Instagram ist Source #1 und die erste vollständig implementierte Plattform, aber nicht die Architektur des Produkts.** Weitere Sources wie TikTok, X, Reddit, YouTube und Threads müssen später über versionierte Source-Adapter ergänzt werden können, ohne Task Engine, Explorer/Library, Storage, Suche, Datenbank, Verifikation, Backup oder gemeinsame UI-Grundlagen grundsätzlich umzuschreiben. Die Desktop-App ist das Hauptprodukt; Browser-Extensions sind Source-spezifische Companions.
 
 **Technischer Zielstack:**
-- Desktop: Tauri 2, Rust-Backend, React + TypeScript Frontend.
+- Desktop: native Rust-App mit egui/eframe; UI und Fachlogik laufen in einem Prozess, ohne WebView.
 - Browser-Companion: TypeScript, React wo UI nötig ist, Chromium Manifest V3.
 - Verbindung Extension ↔ Desktop: Native Messaging oder eine gleichwertig sichere lokale IPC-Lösung; keine Cloud-Pflicht.
 - Persistenz: SQLite mit versionierten Migrationen.
-- Große Dateien/Downloads: Rust-Seite; UI bleibt responsiv und darf keine großen Binärdaten im Frontend halten.
-- Tests: Rust Unit/Integration Tests, Vitest für TypeScript, Playwright für kritische UI-/Extension-Flows.
+- Große Dateien/Downloads: Hintergrund-Worker; UI bleibt responsiv und darf keine großen Binärdaten im UI-State halten.
+- Tests: Rust Unit/Integration Tests, egui_kittest für die Desktop-UI, Vitest für die Extension, Playwright für kritische Extension-Flows.
 - CI: Build, Lint, Typecheck, Tests und Packaging-Checks über GitHub Actions.
 
 **Produkt- und Architektur-Invarianten, die nicht verletzt werden dürfen:**
@@ -53,7 +53,7 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 ## Scope dieses Pakets
 
-- Source-neutrale TypeScript- und Rust-Modelle fachlich spiegeln und Roundtrip-serialisierbar machen.
+- Source-neutrale Rust-Modelle definieren und Roundtrip-serialisierbar machen; nach TypeScript wird nur das Extension-Protokoll gespiegelt.
 - Eigene ArchiveFlow-ID-Typen definieren (`SourceId`, `SourceAccountId`, `ArchiveIdentityId`, `ContentItemId`, `MediaReferenceId`, `MediaAssetId`, `PhysicalBlobId`, `TaskJobId`).
 - Externe Source-IDs niemals als interne PK verwenden.
 - Kernmodelle: `SourceDescriptor`, `SourceCapabilities`, `SourceAccount`, `ArchiveIdentity`, `ContentItem`, `MediaReference`, `MediaAsset`, `PhysicalBlob`, `Relationship`, `MediaCandidate`, `ArchiveLocation`, `TaskJob`, `TaskDependency`, `SyncDiff`.
@@ -63,7 +63,7 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 - Multi-Asset/Gallery über geordnete `MediaReference[]` modellieren; gemischte Bild-/Videoelemente unterstützen.
 - Statusmodell für Content/Media/Task getrennt halten; Downloadstatus nicht als allgemeiner Contentstatus missbrauchen.
 - Capability-Descriptor granular und erweiterbar definieren, ohne zentrale Enum-Migration für jede neue Source-Funktion zu erzwingen.
-- Versionierte IPC-DTOs in `packages/protocol`; keine Source-Klassen direkt über IPC serialisieren.
+- Versionierte IPC-DTOs in `crates/protocol` und spiegelbildlich in `packages/protocol`; keine Source-Klassen direkt über IPC serialisieren.
 
 ## Explizit nicht Teil dieses Pakets
 
@@ -81,7 +81,7 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 - Halte Instagram-spezifische Logik aus generischen Download-, Storage- und Library-Komponenten heraus.
 - Neue öffentliche Interfaces müssen typisiert, dokumentiert und getestet sein.
-- Keine blockierenden Datei-/Netzwerkoperationen im React-Thread.
+- Keine blockierenden Datei-/Netzwerkoperationen im UI-Thread.
 - Rust-Fehler nicht als rohe Strings durchreichen; mappe sie in stabile Fehlercodes/DTOs.
 - Datenbankänderungen ausschließlich über Migrationen.
 - Bestehende Daten müssen bei Migrationen erhalten bleiben.

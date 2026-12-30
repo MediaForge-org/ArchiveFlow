@@ -25,6 +25,13 @@ ArchiveFlow Desktop
     └── ...
 ```
 
+## Technischer Stack
+
+- Desktop-App, Domänenmodell, Source SDK und Source-Adapter: Rust. Die UI nutzt egui/eframe.
+- TypeScript gibt es nur für die Browser-Extensions und deren Protokollpaket `packages/protocol`.
+- Das Extension-Protokoll existiert auf beiden Seiten (`crates/protocol`, `packages/protocol`). Änderungen erfolgen immer gemeinsam.
+- Blockierende Arbeit (Netzwerk, Dateisystem, Datenbank, Adapter-Aufrufe) läuft nie im UI-Thread.
+
 ## Source SDK
 
 Jeder Source-Adapter implementiert stabile, versionierte Verträge. Mindestens vorzusehen:

@@ -12,10 +12,10 @@ Dieses ZIP enthält **80 getrennte Implementierungsprompts**. Jeder Prompt ist g
 
 ## Produktkern
 
-- Tauri-Desktop-App ist das Hauptprodukt.
+- Die native Rust-Desktop-App (egui) ist das Hauptprodukt.
 - MV3-Browser-Extension ist der Instagram Companion.
-- Rust übernimmt robuste Downloads/Dateisystem/Queue/Verifikation.
-- React/TypeScript übernimmt Desktop- und Extension-UI.
+- Rust übernimmt Desktop-UI, Domänenmodell, Source-Adapter, Downloads/Dateisystem/Queue/Verifikation.
+- React/TypeScript übernimmt nur die Extension-UI.
 - SQLite hält Accounts, Medien, Queue, Syncs, Historie und Settings.
 - Maximale verfügbare Qualität ist Standard.
 - Default-Dateiname enthält Username + Instagram-Uploaddatum.
@@ -38,6 +38,7 @@ Dieses ZIP enthält **80 getrennte Implementierungsprompts**. Jeder Prompt ist g
 
 Siehe `PACKAGE_INDEX.md` für die vollständige Reihenfolge.
 
+Warum die Desktop-App nativ in Rust gebaut wird, steht in [`decisions/0001-native-rust-desktop-mit-egui.md`](decisions/0001-native-rust-desktop-mit-egui.md).
 
 ## Pflichtlektüre vor P001
 
