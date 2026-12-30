@@ -15,4 +15,4 @@ pub use bundle::{write_bundle, BundleError, BundleInfo};
 pub use error_class::{Classify, ErrorClass};
 pub use event::{LogEvent, Severity, Subsystem};
 pub use logger::{LogConfig, Logger};
-pub use redaction::Redactor;
+pub use redaction::{is_secret_name, Redactor};

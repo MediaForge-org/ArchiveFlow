@@ -140,7 +140,7 @@ mod tests {
     use std::collections::HashSet;
     use std::sync::Arc;
 
-    use af_source_sdk::testing::DummyAdapter;
+    use af_source_testkit::DummyAdapter;
 
     use super::*;
 

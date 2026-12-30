@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use af_core::{SourceRegistry, SourceRegistryError};
-use af_source_sdk::{testing::DummyAdapter, SourceId};
+use af_source_sdk::SourceId;
+use af_source_testkit::DummyAdapter;
 
 fn registry_with(ids: &[&str]) -> SourceRegistry {
     let mut registry = SourceRegistry::default();

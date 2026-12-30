@@ -152,7 +152,7 @@ fn register_sources(database: &Path, sources: &[SourceDescriptor]) -> Result<(),
 
 #[cfg(test)]
 mod tests {
-    use af_source_sdk::testing::DummyAdapter;
+    use af_source_testkit::DummyAdapter;
 
     use super::*;
 

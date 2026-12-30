@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "media": {
+        "pk": "3000000000000000001",
+        "id": "3000000000000000001_1000000001",
+        "code": "ExampleImg1",
+        "taken_at": 1704110400,
+        "media_type": 1,
+        "product_type": "feed",
+        "user": {
+          "pk": "1000000001",
+          "username": "example_account",
+          "full_name": "Example Account",
+          "is_private": false
+        },
+        "caption": {
+          "text": "Example image"
+        },
+        "original_width": 1080,
+        "original_height": 1350,
+        "image_versions2": {
+          "candidates": [
+            {
+              "width": 1080,
+              "height": 1350,
+              "url": "https://media.example.org/image-1080.jpg"
+            },
+            {
+              "width": 640,
+              "height": 800,
+              "url": "https://media.example.org/image-640.jpg"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "num_results": 1,
+  "more_available": true,
+  "next_max_id": "example-cursor-2",
+  "status": "ok"
+}

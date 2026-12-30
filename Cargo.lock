@@ -162,6 +162,7 @@ dependencies = [
  "af-archive",
  "af-media-model",
  "af-source-sdk",
+ "af-source-testkit",
  "jiff",
  "serde",
  "serde_json",
@@ -177,6 +178,7 @@ dependencies = [
  "af-diagnostics",
  "af-media-model",
  "af-source-sdk",
+ "af-source-testkit",
  "af-task-engine",
  "jiff",
  "rusqlite",
@@ -200,6 +202,7 @@ dependencies = [
  "af-settings",
  "af-source-instagram",
  "af-source-sdk",
+ "af-source-testkit",
  "directories",
  "eframe",
  "egui-phosphor",
@@ -293,7 +296,9 @@ dependencies = [
  "af-core",
  "af-media-model",
  "af-source-sdk",
+ "af-source-testkit",
  "jiff",
+ "serde_json",
 ]
 
 [[package]]
@@ -307,6 +312,18 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.20",
+]
+
+[[package]]
+name = "af-source-testkit"
+version = "0.1.0"
+dependencies = [
+ "af-diagnostics",
+ "af-media-model",
+ "af-source-sdk",
+ "jiff",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

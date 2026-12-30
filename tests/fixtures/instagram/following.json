@@ -1,0 +1,19 @@
+{
+  "users": [
+    {
+      "pk": "1000000002",
+      "username": "example_friend",
+      "full_name": "Example Friend",
+      "is_private": true
+    },
+    {
+      "pk": "1000000003",
+      "username": "example_shop",
+      "full_name": "",
+      "is_private": false
+    }
+  ],
+  "big_list": true,
+  "next_max_id": "2",
+  "status": "ok"
+}

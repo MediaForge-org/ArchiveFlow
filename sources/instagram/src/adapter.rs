@@ -3,6 +3,7 @@ use af_source_sdk::{
     CancellationToken, DiscoveredAccount, DiscoveredContentItem, HealthDiagnostics, HealthState,
     NormalizedMetadata, Page, PaginationCursor, RatePolicyHint, SessionState, SourceAdapter,
     SourceCapabilities, SourceError, SourceErrorCode, SourceId, SourceManifest,
+    ADAPTER_API_VERSION,
 };
 use jiff::Timestamp;
 
@@ -18,7 +19,7 @@ impl Default for InstagramAdapter {
             manifest: SourceManifest {
                 id: SourceId::new("instagram").expect("valid source id"),
                 display_name: "Instagram".to_string(),
-                adapter_api_version: "0.1.0".to_string(),
+                adapter_api_version: ADAPTER_API_VERSION.to_string(),
                 adapter_version: env!("CARGO_PKG_VERSION").to_string(),
             },
         }

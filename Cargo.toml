@@ -21,6 +21,7 @@ af-protocol = { path = "crates/protocol" }
 af-settings = { path = "crates/settings" }
 af-source-instagram = { path = "sources/instagram" }
 af-source-sdk = { path = "crates/source-sdk" }
+af-source-testkit = { path = "crates/source-testkit" }
 af-task-engine = { path = "crates/task-engine" }
 
 # Externe Crates

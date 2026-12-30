@@ -122,7 +122,11 @@ Gemeinsame UI kennt Sources über Capabilities und UI-Slots. Beispiel: Instagram
 
 ## Contract Tests
 
-Jeder Adapter muss dieselbe Test-Suite bestehen: IDs, Pagination, Zeitnormalisierung, Capability-Konsistenz, Candidate-Reihenfolge, Cancellation, Error Mapping, Retry-Sicherheit, keine Core-Leaks. Fixtures bleiben pro Source getrennt.
+Jeder Adapter muss dieselbe Test-Suite bestehen: IDs, Pagination, Zeitnormalisierung, Capability-Konsistenz, Candidate-Reihenfolge, Cancellation, Error Mapping, Retry-Sicherheit, keine Core-Leaks. Die Suite liegt in `crates/source-testkit`.
+
+Fixtures bleiben pro Source getrennt unter `tests/fixtures/<source>/`. Sie sind immer von Hand nachgebaut: Benutzernamen beginnen mit `example_`, Adressen zeigen auf `example.org`. Ein Test lehnt Zugangsdaten, Header und echte Adressen ab.
+
+Kein Test greift auf das Netz zu. Prüfungen gegen eine echte Source tragen `#[ignore = "live"]` und laufen nur mit `cargo test -- --ignored`, nie in der CI.
 
 ## Review-Frage
 

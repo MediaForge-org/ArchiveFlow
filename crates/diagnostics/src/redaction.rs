@@ -104,16 +104,22 @@ impl Redactor {
     }
 }
 
+/// Whether a field of this name holds credentials.
+pub fn is_secret_name(name: &str) -> bool {
+    contains_any(name, &SECRET_NAMES)
+}
+
 fn is_private(name: &str) -> bool {
+    is_secret_name(name) || contains_any(name, &PERSONAL_NAMES)
+}
+
+fn contains_any(name: &str, parts: &[&str]) -> bool {
     let name: String = name
         .chars()
         .filter(char::is_ascii_alphanumeric)
         .map(|c| c.to_ascii_lowercase())
         .collect();
-    SECRET_NAMES
-        .iter()
-        .chain(&PERSONAL_NAMES)
-        .any(|private| name.contains(private))
+    parts.iter().any(|part| name.contains(part))
 }
 
 #[cfg(test)]

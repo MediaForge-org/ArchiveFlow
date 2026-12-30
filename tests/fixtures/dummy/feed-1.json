@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "p3",
+      "owner": "42",
+      "created_ms": 1709294400250,
+      "text": "Two images",
+      "images": [
+        {
+          "id": "m3a",
+          "width": 1080,
+          "height": 1350
+        },
+        {
+          "id": "m3b",
+          "width": 1080,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "owner": "42",
+      "created_ms": 1706788800000,
+      "text": "One image",
+      "images": [
+        {
+          "id": "m2",
+          "width": 1080,
+          "height": 1080
+        }
+      ]
+    }
+  ],
+  "next": "page-2"
+}

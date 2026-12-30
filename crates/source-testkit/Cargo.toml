@@ -1,0 +1,14 @@
+[package]
+name = "af-source-testkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Test support for source adapters. Only ever a dev-dependency."
+
+[dependencies]
+af-diagnostics.workspace = true
+af-media-model.workspace = true
+af-source-sdk.workspace = true
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true

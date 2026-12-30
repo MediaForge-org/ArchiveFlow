@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "slow_down",
+    "retry_after_ms": 5000
+  }
+}

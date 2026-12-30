@@ -11,3 +11,5 @@ jiff.workspace = true
 
 [dev-dependencies]
 af-core.workspace = true
+af-source-testkit.workspace = true
+serde_json.workspace = true

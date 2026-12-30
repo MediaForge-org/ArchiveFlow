@@ -1,0 +1,44 @@
+{
+  "reels": {
+    "highlight:18000000000000001": {
+      "id": "highlight:18000000000000001",
+      "reel_type": "highlight_reel",
+      "title": "Example highlight",
+      "user": {
+        "pk": "1000000001",
+        "username": "example_account",
+        "full_name": "Example Account",
+        "is_private": false
+      },
+      "items": [
+        {
+          "pk": "3000000000000000005",
+          "id": "3000000000000000005_1000000001",
+          "code": "ExampleHig1",
+          "taken_at": 1711972800,
+          "media_type": 1,
+          "product_type": "story",
+          "user": {
+            "pk": "1000000001",
+            "username": "example_account",
+            "full_name": "Example Account",
+            "is_private": false
+          },
+          "expiring_at": 1712059200,
+          "original_width": 1080,
+          "original_height": 1920,
+          "image_versions2": {
+            "candidates": [
+              {
+                "width": 1080,
+                "height": 1920,
+                "url": "https://media.example.org/story-1080.jpg"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "status": "ok"
+}
