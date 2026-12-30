@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { DesktopState } from "../../messaging/messages";
 import { App } from "../App";
 
 const sendMessage = vi.fn();
@@ -12,10 +13,13 @@ beforeEach(() => {
   vi.stubGlobal("chrome", { runtime: { sendMessage, openOptionsPage } });
 });
 
-function replyWithStatus(lastPage: { path: string } | null) {
+function replyWithStatus(
+  lastPage: { path: string } | null,
+  desktop: DesktopState = { kind: "connected", appVersion: "2.0.0" },
+) {
   sendMessage.mockResolvedValue({
     ok: true,
-    value: { version: "1.2.3", desktop: "disconnected", lastPage },
+    value: { version: "1.2.3", desktop, lastPage },
   });
 }
 
@@ -25,8 +29,19 @@ describe("popup", () => {
     render(<App />);
     expect(screen.getByRole("status")).toHaveTextContent("Status wird geladen");
     expect(await screen.findByText("/someone/")).toBeInTheDocument();
-    expect(screen.getByText("Nicht verbunden")).toBeInTheDocument();
+    expect(screen.getByText("Verbunden (Version 2.0.0)")).toBeInTheDocument();
     expect(screen.getByText("1.2.3")).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ kind: "app_not_running" }, /Nicht gestartet/],
+    [{ kind: "not_set_up" }, /Nicht eingerichtet/],
+    [{ kind: "incompatible" }, /Versionen passen nicht/],
+    [{ kind: "failed" }, /fehlgeschlagen/],
+  ] as const)("explains the state %o", async (desktop, text) => {
+    replyWithStatus(null, desktop);
+    render(<App />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
   it("shows an error and recovers on retry", async () => {

@@ -4,6 +4,7 @@
 //! `Route`, and `ui` holds the shared components both are built from.
 
 pub mod app;
+pub mod companion;
 pub mod health;
 pub mod pages;
 pub mod paths;

@@ -14,6 +14,7 @@ name = "archiveflow"
 path = "src/main.rs"
 
 [dependencies]
+af-companion.workspace = true
 af-core.workspace = true
 af-database.workspace = true
 af-diagnostics.workspace = true
@@ -28,6 +29,7 @@ egui_extras.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
+af-protocol.workspace = true
 egui_kittest.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true

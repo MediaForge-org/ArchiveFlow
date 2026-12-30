@@ -1,0 +1,16 @@
+[package]
+name = "af-companion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+af-diagnostics.workspace = true
+af-protocol.workspace = true
+directories.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+interprocess.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true

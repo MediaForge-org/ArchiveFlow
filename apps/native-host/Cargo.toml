@@ -1,0 +1,13 @@
+[package]
+name = "af-native-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Started by the browser to connect ArchiveFlow extensions to the desktop app"
+
+[[bin]]
+name = "archiveflow-host"
+path = "src/main.rs"
+
+[dependencies]
+af-companion.workspace = true

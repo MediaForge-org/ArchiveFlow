@@ -5,10 +5,19 @@ export interface VisitedPage {
   readonly path: string;
 }
 
+/** State of the connection to the desktop app. */
+export type DesktopState =
+  | { readonly kind: "connecting" }
+  | { readonly kind: "connected"; readonly appVersion: string }
+  | { readonly kind: "app_not_running" }
+  /** The browser does not know the native host. */
+  | { readonly kind: "not_set_up" }
+  | { readonly kind: "incompatible" }
+  | { readonly kind: "failed" };
+
 export interface ExtensionStatus {
   readonly version: string;
-  /** The connection itself is not implemented yet. */
-  readonly desktop: "disconnected";
+  readonly desktop: DesktopState;
   readonly lastPage: VisitedPage | null;
 }
 

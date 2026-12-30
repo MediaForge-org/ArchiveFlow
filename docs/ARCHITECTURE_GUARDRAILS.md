@@ -30,6 +30,7 @@ ArchiveFlow Desktop
 - Desktop-App, Domänenmodell, Source SDK und Source-Adapter: Rust. Die UI nutzt egui/eframe.
 - TypeScript gibt es nur für die Browser-Extensions und deren Protokollpaket `packages/protocol`.
 - Das Extension-Protokoll existiert auf beiden Seiten (`crates/protocol`, `packages/protocol`). Änderungen erfolgen immer gemeinsam.
+- Extensions dürfen nur Befehle senden, die in `ExtensionCommand` stehen. Allgemeine Befehle wie Shell-Aufrufe oder Dateizugriffe gibt es nicht.
 - Blockierende Arbeit (Netzwerk, Dateisystem, Datenbank, Adapter-Aufrufe) läuft nie im UI-Thread.
 
 ## Source SDK

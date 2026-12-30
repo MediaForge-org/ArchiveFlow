@@ -4,8 +4,11 @@ use thiserror::Error;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ProtocolErrorCode {
+    /// The desktop app is not running.
+    AppUnavailable,
     Internal,
     Timeout,
+    Unauthorized,
     Unsupported,
     Validation,
 }

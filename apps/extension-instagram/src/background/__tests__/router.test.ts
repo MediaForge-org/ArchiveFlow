@@ -1,9 +1,12 @@
 import { createMessage } from "@archiveflow/protocol";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { routeMessage } from "../router";
+import type { DesktopState } from "../../messaging/messages";
+import { createRouter } from "../router";
 
 const OWN_ID = "own-extension";
+const CONNECTED: DesktopState = { kind: "connected", appVersion: "2.0.0" };
+const routeMessage = createRouter({ ensureConnected: () => Promise.resolve(CONNECTED) });
 let stored: Record<string, unknown>;
 
 beforeEach(() => {
@@ -28,7 +31,7 @@ function route(message: unknown, senderId = OWN_ID) {
   });
 }
 
-describe("routeMessage", () => {
+describe("router", () => {
   it("keeps the last page in session storage and reports it", async () => {
     await expect(route(createMessage("page.changed", { path: "/someone/" }))).resolves.toEqual({
       ok: true,
@@ -36,7 +39,7 @@ describe("routeMessage", () => {
     });
     await expect(route(createMessage("status.get", null))).resolves.toEqual({
       ok: true,
-      value: { version: "1.2.3", desktop: "disconnected", lastPage: { path: "/someone/" } },
+      value: { version: "1.2.3", desktop: CONNECTED, lastPage: { path: "/someone/" } },
     });
   });
 

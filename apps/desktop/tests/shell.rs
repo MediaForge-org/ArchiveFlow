@@ -173,3 +173,11 @@ fn a_damaged_settings_file_is_reported_and_does_not_stop_the_app() {
         .map(|line| serde_json::from_str::<LogEvent>(line).unwrap())
         .any(|event| event.error_class == Some(ErrorClass::Integrity)));
 }
+
+#[test]
+fn the_connection_to_the_extension_is_visible_everywhere() {
+    let mut harness = wide();
+    harness.get_by_label("Erweiterung nicht verbunden");
+    harness.get_by_label("Einstellungen").click();
+    wait_for(&mut harness, "Browser einrichten");
+}

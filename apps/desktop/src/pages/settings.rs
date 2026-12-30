@@ -1,11 +1,13 @@
 use af_settings::{Quality, RemoteDeletion, MAX_MIN_FREE_SPACE_GIB, MAX_PARALLEL_DOWNLOADS};
 use eframe::egui::{CollapsingHeader, ComboBox, DragValue, RichText, Slider, Ui};
 
+use crate::companion::Companion;
 use crate::settings::{Editor, SettingsState};
 use crate::theme::{color, space};
-use crate::ui::{card, loading_state};
+use crate::ui::{card, loading_state, status_badge};
 
-pub fn show(ui: &mut Ui, state: &mut SettingsState) {
+pub fn show(ui: &mut Ui, state: &mut SettingsState, companion: &mut Companion) {
+    card(ui, Some("Browser-Erweiterung"), |ui| browser(ui, companion));
     let Some(editor) = &mut state.editor else {
         return loading_state(ui, "Lade Einstellungen …");
     };
@@ -23,6 +25,20 @@ pub fn show(ui: &mut Ui, state: &mut SettingsState) {
     });
     if actions(ui, editor) {
         state.save();
+    }
+}
+
+fn browser(ui: &mut Ui, companion: &mut Companion) {
+    let (status, label) = companion.status();
+    status_badge(ui, status, label);
+    ui.label("Einmal einrichten, damit die Erweiterung mit dieser App sprechen darf.");
+    if ui
+        .add_enabled_ui(!companion.setting_up, |ui| {
+            ui.button("Browser einrichten").clicked()
+        })
+        .inner
+    {
+        companion.set_up_browsers();
     }
 }
 

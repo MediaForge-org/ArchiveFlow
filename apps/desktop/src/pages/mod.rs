@@ -7,14 +7,21 @@ mod settings;
 use af_core::SourceRegistry;
 use eframe::egui::Ui;
 
+use crate::companion::Companion;
 use crate::route::Route;
 use crate::settings::SettingsState;
 use crate::ui::{card, empty_state};
 
-pub fn show(ui: &mut Ui, route: Route, sources: &SourceRegistry, settings: &mut SettingsState) {
+pub fn show(
+    ui: &mut Ui,
+    route: Route,
+    sources: &SourceRegistry,
+    settings: &mut SettingsState,
+    companion: &mut Companion,
+) {
     match route {
         Route::Overview => overview::show(ui, sources),
-        Route::Settings => settings::show(ui, settings),
+        Route::Settings => settings::show(ui, settings, companion),
         _ => empty_page(ui, route, sources),
     }
 }

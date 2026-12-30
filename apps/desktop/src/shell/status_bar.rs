@@ -1,10 +1,11 @@
 use eframe::egui::{Frame, Margin, Panel, Ui};
 
+use crate::companion::Companion;
 use crate::health::{HealthMonitor, HealthState};
 use crate::theme::{color, space};
 use crate::ui::{status_badge, Status};
 
-pub fn status_bar(ui: &mut Ui, health: &mut HealthMonitor) {
+pub fn status_bar(ui: &mut Ui, health: &mut HealthMonitor, companion: &Companion) {
     Panel::bottom("status_bar")
         .resizable(false)
         .frame(
@@ -31,6 +32,9 @@ pub fn status_bar(ui: &mut Ui, health: &mut HealthMonitor) {
                 if retry {
                     health.retry();
                 }
+                ui.separator();
+                let (status, label) = companion.status();
+                status_badge(ui, status, label);
             });
         });
 }
