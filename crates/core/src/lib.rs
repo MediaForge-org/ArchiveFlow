@@ -13,6 +13,7 @@ mod source_account;
 mod source_descriptor;
 mod source_registry;
 mod sync_diff;
+mod sync_run;
 
 pub use archive_identity::ArchiveIdentity;
 pub use content_item::{ContentItem, ContentItemStatus};
@@ -25,3 +26,4 @@ pub use source_account::{SourceAccount, UsernameHistoryEntry};
 pub use source_descriptor::SourceDescriptor;
 pub use source_registry::{SourceRegistry, SourceRegistryError};
 pub use sync_diff::SyncDiff;
+pub use sync_run::{SyncRun, SyncRunStatus};

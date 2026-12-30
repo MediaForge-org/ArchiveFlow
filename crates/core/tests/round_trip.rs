@@ -5,12 +5,13 @@ use std::fmt::Debug;
 
 use af_archive::{
     ArchiveIdentityId, ContentItemId, MediaReferenceId, PhysicalBlobId, RelationshipId,
-    SourceAccountId, SourceId,
+    SourceAccountId, SourceId, SyncRunId,
 };
 use af_core::{
     ArchiveIdentity, ContentItem, ContentItemStatus, ContentMetadata, DownloadProvenance,
     Provenance, Rating, RawPayloadRef, Relationship, RelationshipKind, SourceAccount,
-    SourceDescriptor, SourceMetadata, SyncDiff, UserMetadata, UsernameHistoryEntry,
+    SourceDescriptor, SourceMetadata, SyncDiff, SyncRun, SyncRunStatus, UserMetadata,
+    UsernameHistoryEntry,
 };
 use af_media_model::{ContentKind, MediaCandidate, MediaKind};
 use af_source_sdk::{testing::DummyAdapter, CoreMetadata, DiscoveredContentItem, SourceAdapter};
@@ -148,6 +149,17 @@ fn provenance_and_sync_diff_round_trip() {
             download,
         });
     }
+
+    assert_round_trip(SyncRun {
+        id: SyncRunId::new("s1").unwrap(),
+        source_account_id: account_id(),
+        status: SyncRunStatus::Completed,
+        started_at: NOW,
+        finished_at: Some(NOW),
+        new_count: 1,
+        changed_count: 2,
+        missing_remote_count: 3,
+    });
 
     let mut diff = SyncDiff {
         source_account_id: account_id(),
