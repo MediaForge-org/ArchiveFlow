@@ -23,6 +23,7 @@ crates/
   source-sdk/            Versioned contract every source adapter implements.
   media-model/           MediaReference, MediaAsset, PhysicalBlob, MediaCandidate.
   archive/               ArchiveFlow ids (`af_*`), typed per entity kind.
+  database/              SQLite schema, migrations and repositories. The only place with SQL.
   search/                Search index contract with an in-memory reference implementation.
   protocol/              Desktop side of the extension ↔ desktop protocol.
   task-engine/           Generic task/job DAG primitives. Download is just one task kind.

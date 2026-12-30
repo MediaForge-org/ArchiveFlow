@@ -52,6 +52,7 @@ typed_ids! {
     PhysicalBlobId => PhysicalBlob,
     TaskJobId => TaskJob,
     RelationshipId => Relationship,
+    SyncRunId => SyncRun,
 }
 
 #[cfg(test)]

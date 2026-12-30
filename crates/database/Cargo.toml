@@ -1,0 +1,21 @@
+[package]
+name = "af-database"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+af-archive.workspace = true
+af-core.workspace = true
+af-media-model.workspace = true
+af-source-sdk.workspace = true
+af-task-engine.workspace = true
+jiff.workspace = true
+rusqlite.workspace = true
+rusqlite_migration.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

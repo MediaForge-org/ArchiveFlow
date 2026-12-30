@@ -12,5 +12,5 @@ pub use id::{ArchiveFlowId, ArchiveFlowIdError, EntityKind};
 pub use source_id::{InvalidSourceId, SourceId};
 pub use typed::{
     ArchiveIdentityId, ContentItemId, MediaAssetId, MediaReferenceId, PhysicalBlobId,
-    RelationshipId, SourceAccountId, TaskJobId,
+    RelationshipId, SourceAccountId, SyncRunId, TaskJobId,
 };
