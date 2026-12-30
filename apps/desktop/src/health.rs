@@ -1,8 +1,13 @@
-//! App self-check. Runs on a worker thread, like all work that may block.
+//! App self-check: opens the archive database and registers the installed
+//! sources in it. Runs on a worker thread, like all work that may block.
 
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
 use std::thread;
 
+use af_core::{SourceDescriptor, SourceRegistry};
+use af_database::{Database, DatabaseError};
+use af_source_sdk::SourceAdapter;
 use eframe::egui;
 use thiserror::Error;
 
@@ -17,8 +22,21 @@ pub struct HealthStatus {
 pub enum HealthError {
     #[error("App-Version fehlt")]
     MissingVersion,
+    #[error("Die Datenbank stammt von einer neueren ArchiveFlow-Version")]
+    NewerDatabase,
+    #[error("Die Datenbank konnte nicht geöffnet werden")]
+    DatabaseUnavailable,
     #[error("Zustandsprüfung unerwartet beendet")]
     WorkerStopped,
+}
+
+impl From<DatabaseError> for HealthError {
+    fn from(error: DatabaseError) -> Self {
+        match error {
+            DatabaseError::NewerSchema => Self::NewerDatabase,
+            _ => Self::DatabaseUnavailable,
+        }
+    }
 }
 
 pub enum HealthState {
@@ -28,23 +46,33 @@ pub enum HealthState {
 }
 
 pub struct HealthMonitor {
+    ctx: egui::Context,
+    database: PathBuf,
+    sources: Vec<SourceDescriptor>,
     state: HealthState,
     result: Receiver<Result<HealthStatus, HealthError>>,
 }
 
 impl HealthMonitor {
     /// Starts the check and repaints `ctx` once the result is available.
-    pub fn start(ctx: egui::Context) -> Self {
-        let (sender, result) = channel();
-        thread::spawn(move || {
-            // Sending fails only if the monitor was dropped in the meantime.
-            let _ = sender.send(check(env!("CARGO_PKG_VERSION")));
-            ctx.request_repaint();
-        });
+    pub fn start(ctx: egui::Context, database: PathBuf, sources: &SourceRegistry) -> Self {
+        let sources: Vec<_> = sources
+            .iter()
+            .map(|adapter| SourceDescriptor::from(adapter.as_ref() as &dyn SourceAdapter))
+            .collect();
+        let result = spawn_check(&ctx, &database, &sources);
         Self {
+            ctx,
+            database,
+            sources,
             state: HealthState::Checking,
             result,
         }
+    }
+
+    pub fn retry(&mut self) {
+        self.state = HealthState::Checking;
+        self.result = spawn_check(&self.ctx, &self.database, &self.sources);
     }
 
     pub fn poll(&mut self) -> &HealthState {
@@ -62,10 +90,37 @@ impl HealthMonitor {
     }
 }
 
-fn check(app_version: &str) -> Result<HealthStatus, HealthError> {
+fn spawn_check(
+    ctx: &egui::Context,
+    database: &Path,
+    sources: &[SourceDescriptor],
+) -> Receiver<Result<HealthStatus, HealthError>> {
+    let (sender, result) = channel();
+    let (ctx, database, sources) = (ctx.clone(), database.to_owned(), sources.to_owned());
+    thread::spawn(move || {
+        // Sending fails only if the monitor was dropped in the meantime.
+        let _ = sender.send(check(env!("CARGO_PKG_VERSION"), &database, &sources));
+        ctx.request_repaint();
+    });
+    result
+}
+
+fn check(
+    app_version: &str,
+    database: &Path,
+    sources: &[SourceDescriptor],
+) -> Result<HealthStatus, HealthError> {
     if app_version.trim().is_empty() {
         return Err(HealthError::MissingVersion);
     }
+    if let Some(directory) = database.parent() {
+        std::fs::create_dir_all(directory).map_err(|_| HealthError::DatabaseUnavailable)?;
+    }
+    Database::open(database)?.write(|db| {
+        sources
+            .iter()
+            .try_for_each(|source| db.sources().save(source))
+    })?;
     Ok(HealthStatus {
         app_version: app_version.to_string(),
         build_fingerprint: af_hashing::hash_bytes(app_version.as_bytes()).to_string(),
@@ -74,24 +129,44 @@ fn check(app_version: &str) -> Result<HealthStatus, HealthError> {
 
 #[cfg(test)]
 mod tests {
+    use af_source_sdk::testing::DummyAdapter;
+
     use super::*;
 
     #[test]
-    fn reports_version_and_fingerprint() {
-        let status = check("0.1.0").unwrap();
+    fn opens_the_database_and_registers_the_sources() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("data/archive.db");
+        let source = SourceDescriptor::from(&DummyAdapter::new("dummy") as &dyn SourceAdapter);
+
+        let status = check("0.1.0", &path, std::slice::from_ref(&source)).unwrap();
         assert_eq!(status.app_version, "0.1.0");
         assert_eq!(status.build_fingerprint.len(), 64);
+        let database = Database::open(&path).unwrap();
+        assert_eq!(database.read().sources().list().unwrap(), [source]);
     }
 
     #[test]
-    fn rejects_an_empty_version_with_a_typed_error() {
-        assert_eq!(check("  "), Err(HealthError::MissingVersion));
+    fn reports_failures_as_typed_errors() {
+        let directory = tempfile::tempdir().unwrap();
+        assert_eq!(
+            check("  ", &directory.path().join("archive.db"), &[]),
+            Err(HealthError::MissingVersion)
+        );
+        // A folder is not a database.
+        assert_eq!(
+            check("0.1.0", directory.path(), &[]),
+            Err(HealthError::DatabaseUnavailable)
+        );
     }
 
     #[test]
     fn a_stopped_worker_becomes_an_error_instead_of_loading_forever() {
         let (_, result) = channel();
         let mut monitor = HealthMonitor {
+            ctx: egui::Context::default(),
+            database: PathBuf::new(),
+            sources: Vec::new(),
             state: HealthState::Checking,
             result,
         };

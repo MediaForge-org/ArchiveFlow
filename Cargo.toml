@@ -12,13 +12,16 @@ repository = "https://github.com/MediaForge-org/ArchiveFlow"
 # Interne Crates
 af-archive = { path = "crates/archive" }
 af-core = { path = "crates/core" }
+af-database = { path = "crates/database" }
 af-hashing = { path = "crates/hashing" }
 af-media-model = { path = "crates/media-model" }
+af-settings = { path = "crates/settings" }
 af-source-instagram = { path = "sources/instagram" }
 af-source-sdk = { path = "crates/source-sdk" }
 af-task-engine = { path = "crates/task-engine" }
 
 # Externe Crates
+directories = "6"
 eframe = "0.38"
 egui-phosphor = "0.15"
 egui_extras = "0.38"

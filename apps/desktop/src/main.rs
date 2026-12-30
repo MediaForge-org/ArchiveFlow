@@ -1,7 +1,7 @@
 // No additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use af_desktop::{app::App, sources, theme};
+use af_desktop::{app::App, paths::AppPaths, sources, theme};
 use eframe::egui::ViewportBuilder;
 
 fn main() -> eframe::Result {
@@ -20,6 +20,7 @@ fn main() -> eframe::Result {
             Ok(Box::new(App::new(
                 cc.egui_ctx.clone(),
                 sources::registry()?,
+                AppPaths::for_user()?,
             )))
         }),
     )

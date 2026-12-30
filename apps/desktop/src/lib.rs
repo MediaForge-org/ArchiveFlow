@@ -6,7 +6,9 @@
 pub mod app;
 pub mod health;
 pub mod pages;
+pub mod paths;
 pub mod route;
+pub mod settings;
 pub mod shell;
 pub mod sources;
 pub mod theme;
