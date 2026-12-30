@@ -1,7 +1,7 @@
-//! Desktop side of the local extension ↔ desktop protocol.
+//! The local extension ↔ desktop protocol, used by both sides.
 //!
-//! The extension uses the TypeScript counterpart in `packages/protocol`.
-//! Both sides must be changed together; the wire format is JSON.
+//! The wire format is JSON. App and extension are updated independently, so
+//! the files in `fixtures/` pin it. Changing them needs a new version.
 
 mod command;
 mod dto;

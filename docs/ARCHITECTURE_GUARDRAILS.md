@@ -28,8 +28,8 @@ ArchiveFlow Desktop
 ## Technischer Stack
 
 - Desktop-App, Domänenmodell, Source SDK und Source-Adapter: Rust. Die UI nutzt egui/eframe.
-- TypeScript gibt es nur für die Browser-Extensions und deren Protokollpaket `packages/protocol`.
-- Das Extension-Protokoll existiert auf beiden Seiten (`crates/protocol`, `packages/protocol`). Änderungen erfolgen immer gemeinsam.
+- Auch Browser-Extensions sind Rust. JavaScript ist nur erlaubt, um das WebAssembly-Modul zu laden und Browser-Ereignisse weiterzureichen.
+- App und Extension nutzen dasselbe Protokoll aus `crates/protocol`. Weil beide getrennt aktualisiert werden, legen die Dateien in `crates/protocol/fixtures` das Format fest.
 - Extensions dürfen nur Befehle senden, die in `ExtensionCommand` stehen. Allgemeine Befehle wie Shell-Aufrufe oder Dateizugriffe gibt es nicht.
 - Blockierende Arbeit (Netzwerk, Dateisystem, Datenbank, Adapter-Aufrufe) läuft nie im UI-Thread.
 
@@ -126,7 +126,7 @@ Jeder Adapter muss dieselbe Test-Suite bestehen: IDs, Pagination, Zeitnormalisie
 
 Fixtures bleiben pro Source getrennt unter `tests/fixtures/<source>/`. Sie sind immer von Hand nachgebaut: Benutzernamen beginnen mit `example_`, Adressen zeigen auf `example.org`. Ein Test lehnt Zugangsdaten, Header und echte Adressen ab.
 
-Kein Test greift auf das Netz zu. Prüfungen gegen eine echte Source tragen `#[ignore = "live"]` und laufen nur mit `cargo test -- --ignored`, nie in der CI.
+Kein Test greift auf das Netz zu. Prüfungen gegen eine echte Source tragen `#[ignore = "live"]` und laufen nur mit `cargo test -p <crate> -- --ignored`, nie in der CI.
 
 ## Review-Frage
 

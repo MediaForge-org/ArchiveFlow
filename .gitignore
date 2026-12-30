@@ -1,13 +1,7 @@
-# Node
-node_modules/
-dist/
-dist-ssr/
-artifacts/
-coverage/
-*.local
-
-# Rust
+# Build
 target/
+dist/
+artifacts/
 Cargo.lock.bak
 
 # Env / secrets
@@ -22,11 +16,6 @@ Cargo.lock.bak
 
 # Logs
 *.log
-pnpm-debug.log*
 
 # Lokal erzeugter Code-Graph
 graphify-out/
-
-# Playwright
-test-results/
-playwright-report/

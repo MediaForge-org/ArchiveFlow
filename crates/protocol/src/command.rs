@@ -29,21 +29,36 @@ pub enum ExtensionCommand {
     Heartbeat,
 }
 
+fn invalid(message: impl ToString) -> ProtocolError {
+    ProtocolError {
+        code: ProtocolErrorCode::Validation,
+        message: message.to_string(),
+    }
+}
+
+impl From<ExtensionCommand> for ProtocolMessage {
+    fn from(command: ExtensionCommand) -> Self {
+        match command {
+            ExtensionCommand::Hello(hello) => Self::new(
+                "hello",
+                serde_json::to_value(hello).expect("contains only strings and lists"),
+            ),
+            ExtensionCommand::Heartbeat => Self::new("heartbeat", Value::Null),
+        }
+    }
+}
+
 impl TryFrom<ProtocolMessage> for ExtensionCommand {
     type Error = ProtocolError;
 
     fn try_from(message: ProtocolMessage) -> Result<Self, Self::Error> {
-        let invalid = |message: String| ProtocolError {
-            code: ProtocolErrorCode::Validation,
-            message,
-        };
         match message.message_type.as_str() {
             "hello" => serde_json::from_value(message.payload)
                 .map(Self::Hello)
-                .map_err(|error| invalid(error.to_string())),
+                .map_err(invalid),
             "heartbeat" if message.payload.is_null() => Ok(Self::Heartbeat),
-            "heartbeat" => Err(invalid("heartbeat has no payload".to_string())),
-            _ => Err(invalid("unknown command".to_string())),
+            "heartbeat" => Err(invalid("heartbeat has no payload")),
+            _ => Err(invalid("unknown command")),
         }
     }
 }
@@ -70,49 +85,74 @@ impl From<DesktopReply> for ProtocolMessage {
     }
 }
 
+impl TryFrom<ProtocolMessage> for DesktopReply {
+    type Error = ProtocolError;
+
+    fn try_from(message: ProtocolMessage) -> Result<Self, ProtocolError> {
+        let payload = message.payload;
+        match message.message_type.as_str() {
+            "welcome" => serde_json::from_value(payload)
+                .map(Self::Welcome)
+                .map_err(invalid),
+            "error" => serde_json::from_value(payload)
+                .map(Self::Error)
+                .map_err(invalid),
+            "heartbeat.ack" if payload.is_null() => Ok(Self::HeartbeatAck),
+            _ => Err(invalid("unknown reply")),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// The TypeScript side tests against the same file.
-    const FIXTURES: &str = include_str!("../../../packages/protocol/fixtures/connection.json");
+    const FIXTURES: &str = include_str!("../fixtures/connection.json");
 
     fn fixtures(name: &str) -> Vec<Value> {
         let fixtures: Value = serde_json::from_str(FIXTURES).unwrap();
         fixtures[name].as_array().unwrap().clone()
     }
 
-    fn parse(wire: &Value) -> Result<ExtensionCommand, ProtocolError> {
+    fn parse<T: TryFrom<ProtocolMessage, Error = ProtocolError>>(
+        wire: &Value,
+    ) -> Result<T, ProtocolError> {
         ProtocolMessage::from_json(&wire.to_string())?.try_into()
     }
 
-    #[test]
-    fn reads_the_commands_of_the_extension() {
-        let commands: Vec<_> = fixtures("commands").iter().map(parse).collect();
-        assert_eq!(
-            commands,
-            [
-                Ok(ExtensionCommand::Hello(Hello {
-                    extension_version: "0.1.0".to_string(),
-                    source_id: "dummy".to_string(),
-                    capabilities: vec![],
-                })),
-                Ok(ExtensionCommand::Heartbeat),
-            ]
-        );
-    }
-
-    #[test]
-    fn rejects_everything_that_is_not_listed() {
-        for wire in fixtures("rejectedCommands") {
-            let error = parse(&wire).unwrap_err();
-            assert_eq!(error.code, ProtocolErrorCode::Validation, "{wire}");
+    /// Writing and reading must both match the fixture.
+    fn assert_wire<T>(messages: Vec<T>, name: &str)
+    where
+        T: TryFrom<ProtocolMessage, Error = ProtocolError>
+            + Into<ProtocolMessage>
+            + Clone
+            + PartialEq
+            + std::fmt::Debug,
+    {
+        let wire = fixtures(name);
+        assert_eq!(wire.len(), messages.len());
+        for (wire, message) in wire.iter().zip(messages) {
+            assert_eq!(parse(wire), Ok(message.clone()));
+            assert_eq!(&serde_json::to_value(message.into()).unwrap(), wire);
         }
     }
 
     #[test]
-    fn writes_the_replies_the_extension_expects() {
-        let replies = [
+    fn commands_match_the_wire_format() {
+        let hello = Hello {
+            extension_version: "0.1.0".to_string(),
+            source_id: "dummy".to_string(),
+            capabilities: vec![],
+        };
+        assert_wire(
+            vec![ExtensionCommand::Hello(hello), ExtensionCommand::Heartbeat],
+            "commands",
+        );
+    }
+
+    #[test]
+    fn replies_match_the_wire_format() {
+        let replies = vec![
             DesktopReply::Welcome(Welcome {
                 app_version: "0.1.0".to_string(),
                 capabilities: vec![],
@@ -123,10 +163,18 @@ mod tests {
                 message: "not running".to_string(),
             }),
         ];
-        let wire: Vec<_> = replies
-            .into_iter()
-            .map(|reply| serde_json::to_value(ProtocolMessage::from(reply)).unwrap())
-            .collect();
-        assert_eq!(wire, fixtures("replies"));
+        assert_wire(replies, "replies");
+    }
+
+    #[test]
+    fn rejects_everything_that_is_not_listed() {
+        for wire in fixtures("rejectedCommands") {
+            let error = parse::<ExtensionCommand>(&wire).unwrap_err();
+            assert_eq!(error.code, ProtocolErrorCode::Validation, "{wire}");
+        }
+        for wire in fixtures("rejectedReplies") {
+            let error = parse::<DesktopReply>(&wire).unwrap_err();
+            assert_eq!(error.code, ProtocolErrorCode::Validation, "{wire}");
+        }
     }
 }

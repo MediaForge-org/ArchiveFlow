@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "ArchiveFlow für Instagram",
+  "description": "Verbindet geöffnete Instagram-Seiten mit der ArchiveFlow-Desktop-App.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnX9E0SZP/pEl5EqMv/tQXrsB2G8SMqJglQQN7EZ7YDDhmWesCzi4UJp7ieyWmh+ePAaXkXn6eaGnbNvqCKWRgLR+8/9Fn0TWpZTqFv7Jbf0g7n4l9jf4cbZfhlYDVYreMj9T8FHqQSynW9CPTxAkfdUCLUnlkhVR7iJxtJxyuZrUv8fvAQXKVDr2kmrEv66vP8lriV677lLOHOqow+HSwH2oORaronLjnom0FzGHgOsnAY/frzTgz7sr/kg660DBuOjf3rxy+WwWpcImPDXCxMdOQawu+X7Gax1y5n0ML5yxUTOYb3bQWC/JuQYBW2VIvM+PtFj9Z4/NFkDGyW9HuQIDAQAB",
+  "minimum_chrome_version": "105",
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "host_permissions": [
+    "https://www.instagram.com/*"
+  ],
+  "permissions": [
+    "alarms",
+    "nativeMessaging",
+    "storage"
+  ]
+}

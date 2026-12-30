@@ -32,8 +32,7 @@ mod tests {
 
     use super::*;
 
-    /// The TypeScript side tests against the same file.
-    const FIXTURES: &str = include_str!("../../../packages/protocol/fixtures/dto.json");
+    const FIXTURES: &str = include_str!("../fixtures/dto.json");
 
     fn assert_matches_fixture<T: Serialize + DeserializeOwned + PartialEq + Debug>(name: &str) {
         let fixtures: Value = serde_json::from_str(FIXTURES).unwrap();

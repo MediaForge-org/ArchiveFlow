@@ -15,7 +15,7 @@ Dieses ZIP enthält **80 getrennte Implementierungsprompts**. Jeder Prompt ist g
 - Die native Rust-Desktop-App (egui) ist das Hauptprodukt.
 - MV3-Browser-Extension ist der Instagram Companion.
 - Rust übernimmt Desktop-UI, Domänenmodell, Source-Adapter, Downloads/Dateisystem/Queue/Verifikation.
-- React/TypeScript übernimmt nur die Extension-UI.
+- Die Extension ist ebenfalls in Rust geschrieben und wird als WebAssembly geladen.
 - SQLite hält Accounts, Medien, Queue, Syncs, Historie und Settings.
 - Maximale verfügbare Qualität ist Standard.
 - Default-Dateiname enthält Username + Instagram-Uploaddatum.
