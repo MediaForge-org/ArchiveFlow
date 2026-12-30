@@ -15,9 +15,9 @@ pub struct HealthStatus {
 
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum HealthError {
-    #[error("app version is missing")]
+    #[error("App-Version fehlt")]
     MissingVersion,
-    #[error("health check stopped unexpectedly")]
+    #[error("Zustandsprüfung unerwartet beendet")]
     WorkerStopped,
 }
 
