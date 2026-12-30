@@ -14,7 +14,9 @@ pub struct MediaAsset {
     pub width_px: Option<u32>,
     pub height_px: Option<u32>,
     pub duration_ms: Option<u64>,
-    /// The blob currently backing this asset's bytes on disk.
-    pub physical_blob_id: PhysicalBlobId,
+    /// The blob holding this asset's bytes, or `None` while the medium has
+    /// only been discovered (Architecture Guardrail: "Discovery ≠
+    /// Acquisition").
+    pub physical_blob_id: Option<PhysicalBlobId>,
     pub created_at: Timestamp,
 }

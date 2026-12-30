@@ -1,4 +1,4 @@
-use af_archive::SourceAccountId;
+use af_archive::{SourceAccountId, SourceId};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -13,7 +13,7 @@ pub struct UsernameHistoryEntry {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceAccount {
     pub id: SourceAccountId,
-    pub source_id: String,
+    pub source_id: SourceId,
     /// The source's own stable account id, kept separate from `id`.
     pub source_account_id: String,
     pub username_history: Vec<UsernameHistoryEntry>,

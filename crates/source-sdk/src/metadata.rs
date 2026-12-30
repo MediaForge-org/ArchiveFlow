@@ -1,12 +1,11 @@
-use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// Source-neutral fields every source can populate.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// Source-neutral descriptive fields. The publish time is part of the content
+/// item itself.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoreMetadata {
     pub caption: Option<String>,
-    pub published_at: Timestamp,
     pub language: Option<String>,
 }
 

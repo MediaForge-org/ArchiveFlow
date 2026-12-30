@@ -13,10 +13,11 @@ pub enum EntityKind {
     MediaAsset,
     PhysicalBlob,
     TaskJob,
+    Relationship,
 }
 
 impl EntityKind {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 8] = [
         Self::SourceAccount,
         Self::ArchiveIdentity,
         Self::ContentItem,
@@ -24,6 +25,7 @@ impl EntityKind {
         Self::MediaAsset,
         Self::PhysicalBlob,
         Self::TaskJob,
+        Self::Relationship,
     ];
 
     fn prefix(self) -> &'static str {
@@ -35,6 +37,7 @@ impl EntityKind {
             Self::MediaAsset => "asset",
             Self::PhysicalBlob => "blob",
             Self::TaskJob => "task",
+            Self::Relationship => "rel",
         }
     }
 }

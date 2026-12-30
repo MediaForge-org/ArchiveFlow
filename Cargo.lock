@@ -145,9 +145,11 @@ name = "af-core"
 version = "0.1.0"
 dependencies = [
  "af-archive",
+ "af-media-model",
  "af-source-sdk",
  "jiff",
  "serde",
+ "serde_json",
  "thiserror 2.0.20",
 ]
 
@@ -177,6 +179,7 @@ dependencies = [
  "jiff",
  "serde",
  "serde_json",
+ "thiserror 2.0.20",
 ]
 
 [[package]]
@@ -218,6 +221,7 @@ dependencies = [
 name = "af-source-sdk"
 version = "0.1.0"
 dependencies = [
+ "af-archive",
  "af-media-model",
  "jiff",
  "serde",
@@ -236,7 +240,9 @@ dependencies = [
 name = "af-task-engine"
 version = "0.1.0"
 dependencies = [
+ "af-archive",
  "serde",
+ "serde_json",
  "thiserror 2.0.20",
 ]
 

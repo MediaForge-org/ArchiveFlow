@@ -17,8 +17,11 @@ mod session;
 pub mod testing;
 
 pub use adapter::SourceAdapter;
+/// Part of the contract, so that adapters need no direct `af-archive`
+/// dependency.
+pub use af_archive::SourceId;
 pub use cancellation::CancellationToken;
-pub use capabilities::{Capability, SourceCapabilities};
+pub use capabilities::{Capability, InvalidCapability, SourceCapabilities};
 pub use discovery::{DiscoveredAccount, DiscoveredContentItem};
 pub use error::{SourceError, SourceErrorCode};
 pub use health::{HealthDiagnostics, HealthState};

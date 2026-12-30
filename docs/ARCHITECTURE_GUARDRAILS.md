@@ -47,7 +47,7 @@ Jeder Source-Adapter implementiert stabile, versionierte Verträge. Mindestens v
 - cancellation
 - health diagnostics
 
-Nicht jede Source unterstützt jede Capability. Fehlende Capabilities sind normal und werden in UI/Core als `unsupported`, nicht als Fehler behandelt.
+Capabilities sind offene Namen: Eine Source darf eigene deklarieren, ohne dass geteilter Code geändert wird. Nicht jede Source unterstützt jede Capability. Fehlende Capabilities sind normal und werden in UI/Core als `unsupported`, nicht als Fehler behandelt.
 
 ## Unified Domain Model
 
@@ -63,6 +63,8 @@ ArchiveIdentity (optional, user-linked)
                             └── MediaAsset
                                    │
                                    └── PhysicalBlob
+                                          │
+                                          └── ArchiveLocation (1..n)
 ```
 
 - `SourceAccount`: Account auf genau einer Source.
@@ -70,7 +72,12 @@ ArchiveIdentity (optional, user-linked)
 - `ContentItem`: source-neutrale Veröffentlichung/Einheit.
 - `MediaReference`: Beziehung eines ContentItems zu einem Asset inkl. Reihenfolge/Role.
 - `MediaAsset`: logische Medienidentität und technische Eigenschaften.
-- `PhysicalBlob`: tatsächlich gespeicherte Datei/Hash/Storage-Locations.
+- `PhysicalBlob`: gespeicherte Bytes, identifiziert über ihren Hash. Ein `MediaAsset` ohne Blob ist entdeckt, aber noch nicht heruntergeladen.
+- `ArchiveLocation`: ein Speicherort eines Blobs. Verschieben ändert nur die Location, nie eine Identität.
+
+Die Statuswerte sind getrennt: `ContentItemStatus` (bei der Source verfügbar?), `LocationStatus` (lokale Kopie intakt?) und `TaskStatus` (Arbeit erledigt?).
+
+`SourceId` ist der vom Adapter festgelegte Schlüssel einer Source und in jedem Archiv gleich. Alle übrigen internen IDs haben die Form `af_<entity>_<opaque>`. IDs der Source stehen in eigenen `source_*_id`-Feldern.
 
 ## Task Engine
 

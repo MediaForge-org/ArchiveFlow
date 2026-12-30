@@ -1,4 +1,4 @@
-use af_archive::ArchiveFlowId;
+use af_archive::{ArchiveFlowId, RelationshipId};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
@@ -13,7 +13,7 @@ pub enum RelationshipKind {
 /// reference intact, even after files have been physically deduplicated.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Relationship {
-    pub id: String,
+    pub id: RelationshipId,
     pub kind: RelationshipKind,
     pub from_id: ArchiveFlowId,
     pub to_id: ArchiveFlowId,
