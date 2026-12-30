@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "pk": 3000000000000000001,
+      "taken_at": "yesterday",
+      "media_type": 99
+    }
+  ],
+  "status": "ok"
+}

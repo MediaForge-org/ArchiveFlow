@@ -1,0 +1,43 @@
+{
+  "reels": {
+    "1000000001": {
+      "id": "1000000001",
+      "reel_type": "user_reel",
+      "user": {
+        "pk": "1000000001",
+        "username": "example_account",
+        "full_name": "Example Account",
+        "is_private": false
+      },
+      "items": [
+        {
+          "pk": "3000000000000000004",
+          "id": "3000000000000000004_1000000001",
+          "code": "ExampleSty1",
+          "taken_at": 1711972800,
+          "media_type": 1,
+          "product_type": "story",
+          "user": {
+            "pk": "1000000001",
+            "username": "example_account",
+            "full_name": "Example Account",
+            "is_private": false
+          },
+          "expiring_at": 1712059200,
+          "original_width": 1080,
+          "original_height": 1920,
+          "image_versions2": {
+            "candidates": [
+              {
+                "width": 1080,
+                "height": 1920,
+                "url": "https://media.example.org/story-1080.jpg"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "status": "ok"
+}

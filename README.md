@@ -22,6 +22,7 @@ apps/
 crates/
   core/                  Domain model (SourceAccount, ContentItem, ...) and SourceRegistry.
   source-sdk/            Versioned contract every source adapter implements.
+  source-testkit/        Contract suite, reference adapter and fixture rules for adapter tests.
   media-model/           MediaReference, MediaAsset, PhysicalBlob, MediaCandidate.
   archive/               ArchiveFlow ids (`af_*`), typed per entity kind.
   database/              SQLite schema, migrations and repositories. The only place with SQL.
@@ -39,6 +40,7 @@ packages/
   protocol/              TypeScript side of the protocol, used by the extensions.
 sources/
   instagram/             Instagram source adapter (Source #1). Scaffold only, no account/media access yet.
+tests/fixtures/          Synthetic answers of each source, used by tests instead of the network.
 docs/                    Guardrails, decisions, work packages and UI mockups.
 ```
 
@@ -97,10 +99,12 @@ pnpm check
 
 1. Create the crate `sources/<name>/`, depending only on `af-source-sdk` and
    `af-media-model` — never on another source. `af-core` is allowed as a
-   dev-dependency for registry tests.
+   dev-dependency for registry tests, `af-source-testkit` for the contract.
 2. Implement the `SourceAdapter` trait and declare an honest
    `capabilities()` set.
-3. Register the adapter with `af_core::SourceRegistry` in the desktop app's
+3. Put synthetic answers into `tests/fixtures/<name>/` and run
+   `af_source_testkit::contract::verify` against them.
+4. Register the adapter with `af_core::SourceRegistry` in the desktop app's
    wiring. No change under `crates/` should be required.
-4. Ask the guardrail review question: _"Would this code work unchanged if a
+5. Ask the guardrail review question: _"Would this code work unchanged if a
    second source adapter were registered tomorrow?"_

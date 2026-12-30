@@ -14,7 +14,8 @@ use af_core::{
     UsernameHistoryEntry,
 };
 use af_media_model::{ContentKind, MediaCandidate, MediaKind};
-use af_source_sdk::{testing::DummyAdapter, CoreMetadata, DiscoveredContentItem, SourceAdapter};
+use af_source_sdk::{CoreMetadata, DiscoveredContentItem, SourceAdapter};
+use af_source_testkit::DummyAdapter;
 use jiff::Timestamp;
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::json;

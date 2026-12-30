@@ -1,6 +1,10 @@
 use af_archive::SourceId;
 use serde::{Deserialize, Serialize};
 
+/// Semver of the contract in this crate. Adapters report the version they were
+/// compiled against.
+pub const ADAPTER_API_VERSION: &str = "0.1.0";
+
 /// Identity of a source adapter.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceManifest {

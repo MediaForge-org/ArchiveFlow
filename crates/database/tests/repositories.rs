@@ -18,7 +18,8 @@ use af_media_model::{
     ArchiveLocation, ContentKind, LocationStatus, MediaAsset, MediaCandidate, MediaKind,
     MediaReference, MediaReferenceRole, MediaSequence, PhysicalBlob,
 };
-use af_source_sdk::{testing::DummyAdapter, CoreMetadata, SourceAdapter};
+use af_source_sdk::{CoreMetadata, SourceAdapter};
+use af_source_testkit::DummyAdapter;
 use af_task_engine::{TaskDependency, TaskJob, TaskKind, TaskStatus};
 use jiff::Timestamp;
 use serde_json::json;

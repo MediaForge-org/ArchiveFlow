@@ -14,7 +14,6 @@ mod metadata;
 mod pagination;
 mod rate_policy;
 mod session;
-pub mod testing;
 
 pub use adapter::SourceAdapter;
 /// Part of the contract, so that adapters need no direct `af-archive`
@@ -25,7 +24,7 @@ pub use capabilities::{Capability, InvalidCapability, SourceCapabilities};
 pub use discovery::{DiscoveredAccount, DiscoveredContentItem};
 pub use error::{SourceError, SourceErrorCode};
 pub use health::{HealthDiagnostics, HealthState};
-pub use manifest::SourceManifest;
+pub use manifest::{SourceManifest, ADAPTER_API_VERSION};
 pub use metadata::{CoreMetadata, NormalizedMetadata};
 pub use pagination::{Page, PaginationCursor};
 pub use rate_policy::RatePolicyHint;
