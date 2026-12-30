@@ -23,7 +23,7 @@ Gegen Programme, die bereits unter demselben Benutzer laufen, schützt das nicht
 
 ## Folgen
 
-- Die Extension-IDs folgen aus den öffentlichen Schlüsseln in `manifest.ts`. Private Schlüssel gibt es nicht. Vergibt der Chrome Web Store eine andere ID, muss sie in `EXTENSION_IDS` ergänzt werden.
+- Die Extension-IDs folgen aus den öffentlichen Schlüsseln in `static/manifest.json` und `xtask/src/extension.rs`. Private Schlüssel gibt es nicht. Vergibt der Chrome Web Store eine andere ID, muss sie in `EXTENSION_IDS` ergänzt werden.
 - Die App schreibt das Host-Manifest nur, wenn der Benutzer „Browser einrichten“ wählt.
 - Unter Windows gehört die Registrierung in den Installer (P066), weil sie dort in der Registry steht.
 - Alle 20 Sekunden geht ein Heartbeat an die App. Nach 60 Sekunden Stille beendet sie die Verbindung.

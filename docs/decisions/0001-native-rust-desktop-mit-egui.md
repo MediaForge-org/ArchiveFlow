@@ -9,7 +9,7 @@ Das Grundgerüst aus P001 nutzte Tauri 2 mit React. Domänenmodell, Source SDK, 
 
 ## Entscheidung
 
-Die Desktop-App ist eine native Rust-Anwendung mit egui/eframe. Alle gemeinsamen Bausteine und Source-Adapter sind Rust-Crates. TypeScript bleibt nur für die Browser-Extensions und deren Protokollpaket.
+Die Desktop-App ist eine native Rust-Anwendung mit egui/eframe. Alle gemeinsamen Bausteine und Source-Adapter sind Rust-Crates. TypeScript blieb zunächst für die Browser-Extensions, bis [0004](0004-browser-extension-in-rust.md) auch das ablöste.
 
 Verglichen wurden Slint und egui anhand desselben Library-Screens mit 10.000 Testeinträgen. Aussehen, Programmgröße, Buildzeit und Speicherbedarf lagen nahezu gleichauf. Für egui sprach die MIT/Apache-Lizenz ohne Auflagen für proprietäre Apps.
 

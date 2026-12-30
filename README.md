@@ -18,7 +18,7 @@ whether a change belongs in the core or in a source adapter.
 apps/
   desktop/               Native Rust desktop app (egui/eframe) — the main product.
   native-host/           Small program the browser starts to reach the desktop app.
-  extension-instagram/   MV3 browser companion for Instagram — source-specific, not core.
+  extension-instagram/   MV3 browser companion for Instagram, compiled to WebAssembly.
 crates/
   core/                  Domain model (SourceAccount, ContentItem, ...) and SourceRegistry.
   source-sdk/            Versioned contract every source adapter implements.
@@ -28,7 +28,7 @@ crates/
   database/              SQLite schema, migrations and repositories. The only place with SQL.
   search/                Search index contract with an in-memory reference implementation.
   companion/             Local connection between extensions and app: server, relay, browser setup.
-  protocol/              Desktop side of the extension ↔ desktop protocol.
+  protocol/              Extension ↔ desktop protocol, used by both sides.
   task-engine/           Generic task/job DAG primitives. Download is just one task kind.
   settings/              Versioned settings: schema, defaults, validation, atomic storage.
   storage/               Content-addressed physical blob path resolution.
@@ -36,74 +36,63 @@ crates/
   thumbnail/             Thumbnail sizing.
   diagnostics/           Local structured logs, redaction, rotation, error classes. No telemetry.
   hashing/               SHA-256 content hashing for blob identity and dedup.
-packages/
-  protocol/              TypeScript side of the protocol, used by the extensions.
 sources/
   instagram/             Instagram source adapter (Source #1). Scaffold only, no account/media access yet.
+xtask/                   Development tasks: extension build, browser tests, packaging.
+tests/browser/           Tests of the extension in a real Chromium.
 tests/fixtures/          Synthetic answers of each source, used by tests instead of the network.
 docs/                    Guardrails, decisions, work packages and UI mockups.
 ```
 
-Nothing under `crates/` or `packages/` may depend on or branch on a specific
+Nothing under `crates/` may depend on or branch on a specific
 source. Source-specific logic lives exclusively in `sources/*` and
 `apps/extension-*`. A test in `crates/core` rejects hardcoded source names in
 the shared crates.
 
 ## Toolchain
 
-- **Desktop, crates and sources**: Rust (Cargo workspace), egui/eframe,
-  `rustfmt`, `clippy`, `cargo test`, `egui_kittest` for UI tests.
-- **Browser companion**: TypeScript, React, Chromium Manifest V3, pnpm
-  workspace, Vite, Vitest, Playwright, ESLint, Prettier.
+Everything is Rust in one Cargo workspace: egui/eframe for the desktop app,
+`wasm-bindgen` for the browser extension. The only JavaScript are two small
+files that load the extension, because browsers cannot start WebAssembly
+themselves. `rustup` installs the pinned compiler with its WebAssembly target.
 
-Why the desktop app is native Rust is recorded in
-[`docs/decisions/0001-native-rust-desktop-mit-egui.md`](docs/decisions/0001-native-rust-desktop-mit-egui.md).
+The reasons are recorded in
+[`docs/decisions/`](docs/decisions/0001-native-rust-desktop-mit-egui.md).
 
 ## Getting started
 
-Desktop app (needs only Rust):
-
 ```bash
-cargo run -p af-desktop
-cargo test --workspace
+cargo xtask app         # desktop app with the native host next to it
+cargo xtask extension   # extension for development in dist/development
 ```
-
-Instagram browser companion (needs Node and pnpm):
-
-```bash
-pnpm install
-pnpm dev:extension-instagram   # rebuilds dist/development on every change
-pnpm build                     # release build in dist/production
-```
-
-To connect the extension, build the native host next to the app with
-`pnpm dev:desktop`, then choose "Browser einrichten" in the app's settings.
-This writes one file into the configuration of each installed Chromium browser.
 
 Load the folder below `apps/extension-instagram/dist/` as an unpacked
-extension in Chromium. The browser tests load the release build, use
-temporary profiles and never contact Instagram:
+extension in Chromium. Then choose "Browser einrichten" in the app's settings.
+This writes one file into the configuration of each installed Chromium browser.
+
+All checks and tests:
 
 ```bash
-pnpm --filter @archiveflow/extension-instagram exec playwright install chromium
-pnpm test:e2e
+cargo xtask check
 ```
 
-Run the format, lint, type and test checks for both sides:
+The browser tests load the release build of the extension, use temporary
+profiles and never contact Instagram. They need Chromium or Chrome for Testing,
+because regular Chrome ignores extensions given on the command line:
 
 ```bash
-pnpm check
+CHROMIUM=/path/to/chromium cargo xtask browser-tests
 ```
 
 ## Release artifacts and CI
 
 ```bash
-pnpm run package   # release builds of app, native host and extension in artifacts/
+cargo xtask package   # release builds of app, native host and extension in artifacts/
 ```
 
-The script copies only named files, rejects anything that looks like a
+The task copies only named files, rejects anything that looks like a
 credential and writes SHA-256 checksums. The Rust version is pinned in
-`rust-toolchain.toml`, all dependencies in the lockfiles.
+`rust-toolchain.toml`, all dependencies in `Cargo.lock`.
 
 The CI runs all checks, the browser tests and the packaging for every pull
 request, and `main` accepts only pull requests that passed. The artifacts of a

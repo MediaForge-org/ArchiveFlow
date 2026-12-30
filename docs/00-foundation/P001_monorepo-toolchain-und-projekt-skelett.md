@@ -9,7 +9,7 @@
 
 ## Auftrag
 
-Lege das technische Fundament für Desktop-App, Browser-Extension, gemeinsame Rust-Crates und das TypeScript-Protokollpaket der Extension.
+Lege das technische Fundament für Desktop-App, Browser-Extension, und gemeinsame Rust-Crates.
 
 ## Verbindlicher Produktkontext
 
@@ -17,11 +17,11 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 **Technischer Zielstack:**
 - Desktop: native Rust-App mit egui/eframe; UI und Fachlogik laufen in einem Prozess, ohne WebView.
-- Browser-Companion: TypeScript, React wo UI nötig ist, Chromium Manifest V3.
+- Browser-Companion: Rust, als WebAssembly kompiliert, Chromium Manifest V3. JavaScript nur zum Laden.
 - Verbindung Extension ↔ Desktop: Native Messaging oder eine gleichwertig sichere lokale IPC-Lösung; keine Cloud-Pflicht.
 - Persistenz: SQLite mit versionierten Migrationen.
 - Große Dateien/Downloads: Hintergrund-Worker; UI bleibt responsiv und darf keine großen Binärdaten im UI-State halten.
-- Tests: Rust Unit/Integration Tests, egui_kittest für die Desktop-UI, Vitest für die Extension, Playwright für kritische Extension-Flows.
+- Tests: Rust Unit/Integration Tests, egui_kittest für die Desktop-UI, Browsertests in echtem Chromium für kritische Extension-Flows (`cargo xtask browser-tests`).
 - CI: Build, Lint, Typecheck, Tests und Packaging-Checks über GitHub Actions.
 
 **Produkt- und Architektur-Invarianten, die nicht verletzt werden dürfen:**
@@ -53,18 +53,17 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 ## Scope dieses Pakets
 
-- pnpm-Workspace/Rust-Workspace anlegen mit klarer Trennung von Apps, Core und Sources.
+- Rust-Workspace anlegen mit klarer Trennung von Apps, Core und Sources.
 - Zielstruktur mindestens vorbereiten:
   - `apps/desktop`
   - `apps/extension-instagram`
-  - `packages/protocol` (TypeScript-Seite des Protokolls für die Extension)
   - `sources/instagram`
   - Rust-Crates unter `crates/` für `core`, `source-sdk`, `media-model`, `protocol`, `search`, `task-engine`, `archive`, `storage`, `media-probe`, `thumbnail`, `hashing`.
 - `source-sdk` darf keine Instagram-Abhängigkeit besitzen.
 - Source Registry/Manifest-Schnittstelle als leeres, aber kompiliertes Fundament vorbereiten.
 - Native egui/eframe-App initialisieren; UI-Module und Fachlogik sauber trennen.
 - Instagram-Browser-Companion als erste Extension-App initialisieren, aber kein gemeinsames Package `instagram-core` o. Ä. anlegen.
-- Einheitliche tsconfig/eslint/prettier/Rust fmt/clippy Konfiguration und Root-Skripte definieren.
+- Einheitliche Rust-fmt-/clippy-Konfiguration und Entwicklungsaufgaben definieren.
 - `ARCHITECTURE_GUARDRAILS.md` im Repo verlinken und als Review-Kriterium dokumentieren.
 - README mit Source-neutraler Verzeichnisstruktur, lokalen Startbefehlen und klarer Aussage „Instagram = Source #1, nicht Core“ erstellen.
 

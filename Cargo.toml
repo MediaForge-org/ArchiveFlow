@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["apps/desktop", "apps/native-host", "crates/*", "sources/*"]
+members = ["apps/*", "crates/*", "sources/*", "tests/browser", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -31,8 +31,11 @@ egui-phosphor = "0.15"
 egui_extras = "0.38"
 egui_kittest = "0.38"
 getrandom = "0.4"
+futures-channel = "0.3"
+headless_chrome = { version = "1", default-features = false, features = ["offline"] }
 hex = "0.4"
 interprocess = "2.4"
+js-sys = "0.3"
 jiff = { version = "0.2", features = ["serde"] }
 regex = "1"
 rusqlite = { version = "0.43", features = ["bundled"] }
@@ -42,6 +45,11 @@ serde_json = "1"
 sha2 = "0.10"
 tempfile = "3"
 thiserror = "2"
+# Must match `wasm-bindgen` exactly.
+wasm-bindgen = "=0.2.131"
+wasm-bindgen-cli-support = "=0.2.131"
+wasm-bindgen-futures = "0.4"
+web-sys = "0.3"
 
 [profile.release]
 codegen-units = 1
@@ -49,3 +57,10 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# The browser loads the extension again and again, so size matters more.
+[profile.extension]
+inherits = "release"
+opt-level = "s"
+# wasm-bindgen reads the names and removes them itself.
+strip = false

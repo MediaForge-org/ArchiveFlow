@@ -17,11 +17,11 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 **Technischer Zielstack:**
 - Desktop: native Rust-App mit egui/eframe; UI und Fachlogik laufen in einem Prozess, ohne WebView.
-- Browser-Companion: TypeScript, React wo UI nötig ist, Chromium Manifest V3.
+- Browser-Companion: Rust, als WebAssembly kompiliert, Chromium Manifest V3. JavaScript nur zum Laden.
 - Verbindung Extension ↔ Desktop: Native Messaging oder eine gleichwertig sichere lokale IPC-Lösung; keine Cloud-Pflicht.
 - Persistenz: SQLite mit versionierten Migrationen.
 - Große Dateien/Downloads: Hintergrund-Worker; UI bleibt responsiv und darf keine großen Binärdaten im UI-State halten.
-- Tests: Rust Unit/Integration Tests, egui_kittest für die Desktop-UI, Vitest für die Extension, Playwright für kritische Extension-Flows.
+- Tests: Rust Unit/Integration Tests, egui_kittest für die Desktop-UI, Browsertests in echtem Chromium für kritische Extension-Flows (`cargo xtask browser-tests`).
 - CI: Build, Lint, Typecheck, Tests und Packaging-Checks über GitHub Actions.
 
 **Produkt- und Architektur-Invarianten, die nicht verletzt werden dürfen:**
@@ -53,7 +53,7 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 
 ## Scope dieses Pakets
 
-- Source-neutrale Rust-Modelle definieren und Roundtrip-serialisierbar machen; nach TypeScript wird nur das Extension-Protokoll gespiegelt.
+- Source-neutrale Rust-Modelle definieren und Roundtrip-serialisierbar machen.
 - Eigene ArchiveFlow-ID-Typen definieren (`SourceId`, `SourceAccountId`, `ArchiveIdentityId`, `ContentItemId`, `MediaReferenceId`, `MediaAssetId`, `PhysicalBlobId`, `TaskJobId`).
 - Externe Source-IDs niemals als interne PK verwenden.
 - Kernmodelle: `SourceDescriptor`, `SourceCapabilities`, `SourceAccount`, `ArchiveIdentity`, `ContentItem`, `MediaReference`, `MediaAsset`, `PhysicalBlob`, `Relationship`, `MediaCandidate`, `ArchiveLocation`, `TaskJob`, `TaskDependency`, `SyncDiff`.
@@ -63,7 +63,7 @@ Du arbeitest an **ArchiveFlow — Social Media Archive Manager**, einer local-fi
 - Multi-Asset/Gallery über geordnete `MediaReference[]` modellieren; gemischte Bild-/Videoelemente unterstützen.
 - Statusmodell für Content/Media/Task getrennt halten; Downloadstatus nicht als allgemeiner Contentstatus missbrauchen.
 - Capability-Descriptor granular und erweiterbar definieren, ohne zentrale Enum-Migration für jede neue Source-Funktion zu erzwingen.
-- Versionierte IPC-DTOs in `crates/protocol` und spiegelbildlich in `packages/protocol`; keine Source-Klassen direkt über IPC serialisieren.
+- Versionierte IPC-DTOs in `crates/protocol`, gemeinsam für App und Extension; keine Source-Klassen direkt über IPC serialisieren.
 
 ## Explizit nicht Teil dieses Pakets
 

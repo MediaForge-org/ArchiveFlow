@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArchiveFlow für Instagram – Status</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body class="options">
+    <main>
+      <h1>ArchiveFlow für Instagram</h1>
+      <p id="message" role="status">Status wird geladen …</p>
+      <dl id="details" hidden>
+        <dt>Desktop-App</dt>
+        <dd id="desktop"></dd>
+        <dt>Letzte Instagram-Seite</dt>
+        <dd id="last-page"></dd>
+        <dt>Version</dt>
+        <dd id="version"></dd>
+      </dl>
+      <button id="reload" type="button">Status aktualisieren</button>
+      <p class="muted">
+        Die Erweiterung merkt sich nur den Pfad der zuletzt geöffneten Instagram-Seite, und nur bis
+        der Browser geschlossen wird. Sie speichert keine Zugangsdaten und lädt nichts herunter.
+      </p>
+    </main>
+  </body>
+</html>

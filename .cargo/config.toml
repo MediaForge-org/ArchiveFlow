@@ -1,4 +1,5 @@
 [alias]
+xtask = "run --quiet --package xtask --"
 xtask-fmt = "fmt --all"
 xtask-lint = "clippy --workspace --all-targets -- -D warnings"
 xtask-test = "test --workspace"
