@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # Lokal erzeugter Code-Graph
 graphify-out/
+
+# Playwright
+test-results/
+playwright-report/
