@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use af_companion::Endpoint;
 use directories::ProjectDirs;
 use thiserror::Error;
 
@@ -13,6 +14,7 @@ pub struct AppPaths {
     pub settings: PathBuf,
     pub database: PathBuf,
     pub log: PathBuf,
+    pub companion: Endpoint,
 }
 
 impl AppPaths {
@@ -30,6 +32,7 @@ impl AppPaths {
         Self {
             settings: config.join("settings.json"),
             database: data.join("archive.db"),
+            companion: Endpoint::new(data.join("companion")),
             log: data.join("logs/archiveflow.log"),
         }
     }

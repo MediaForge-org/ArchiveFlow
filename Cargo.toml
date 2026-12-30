@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["apps/desktop", "crates/*", "sources/*"]
+members = ["apps/desktop", "apps/native-host", "crates/*", "sources/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,11 +11,13 @@ repository = "https://github.com/MediaForge-org/ArchiveFlow"
 [workspace.dependencies]
 # Interne Crates
 af-archive = { path = "crates/archive" }
+af-companion = { path = "crates/companion" }
 af-core = { path = "crates/core" }
 af-database = { path = "crates/database" }
 af-diagnostics = { path = "crates/diagnostics" }
 af-hashing = { path = "crates/hashing" }
 af-media-model = { path = "crates/media-model" }
+af-protocol = { path = "crates/protocol" }
 af-settings = { path = "crates/settings" }
 af-source-instagram = { path = "sources/instagram" }
 af-source-sdk = { path = "crates/source-sdk" }
@@ -27,7 +29,9 @@ eframe = "0.38"
 egui-phosphor = "0.15"
 egui_extras = "0.38"
 egui_kittest = "0.38"
+getrandom = "0.4"
 hex = "0.4"
+interprocess = "2.4"
 jiff = { version = "0.2", features = ["serde"] }
 regex = "1"
 rusqlite = { version = "0.43", features = ["bundled"] }

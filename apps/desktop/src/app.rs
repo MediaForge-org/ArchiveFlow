@@ -3,6 +3,7 @@ use af_diagnostics::{LogEvent, Logger, Severity, Subsystem};
 use af_settings::SettingsStore;
 use eframe::egui::{self, CentralPanel, Frame, ScrollArea, Ui};
 
+use crate::companion::Companion;
 use crate::health::HealthMonitor;
 use crate::paths::AppPaths;
 use crate::route::Route;
@@ -16,6 +17,7 @@ pub struct App {
     sources: SourceRegistry,
     health: HealthMonitor,
     settings: SettingsState,
+    companion: Companion,
     about_open: bool,
     toasts: Toasts,
 }
@@ -32,7 +34,9 @@ impl App {
                 .with_field("version", env!("CARGO_PKG_VERSION")),
         );
         let health = HealthMonitor::start(ctx.clone(), paths.database, &sources, logger.clone());
+        let companion = Companion::start(ctx.clone(), paths.companion, logger.clone());
         Self {
+            companion,
             route: Route::default(),
             sources,
             health,
@@ -50,8 +54,13 @@ impl App {
             Some(Notice::SaveFailed(message)) => self.toasts.push(Status::Error, message),
             None => {}
         }
+        match self.companion.poll() {
+            Some(Ok(message)) => self.toasts.push(Status::Success, message),
+            Some(Err(message)) => self.toasts.push(Status::Error, message),
+            None => {}
+        }
         shell::sidebar(ui, &mut self.route);
-        shell::status_bar(ui, &mut self.health);
+        shell::status_bar(ui, &mut self.health, &self.companion);
         CentralPanel::default()
             .frame(Frame::new().fill(color::BACKGROUND).inner_margin(space::L))
             .show(ui, |ui| {
@@ -62,7 +71,13 @@ impl App {
                     .id_salt(self.route)
                     .auto_shrink(false)
                     .show(ui, |ui| {
-                        pages::show(ui, self.route, &self.sources, &mut self.settings)
+                        pages::show(
+                            ui,
+                            self.route,
+                            &self.sources,
+                            &mut self.settings,
+                            &mut self.companion,
+                        )
                     });
             });
         if self.about_open {

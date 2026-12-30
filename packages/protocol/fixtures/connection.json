@@ -1,0 +1,95 @@
+{
+  "commands": [
+    {
+      "version": 1,
+      "type": "hello",
+      "payload": {
+        "extensionVersion": "0.1.0",
+        "sourceId": "dummy",
+        "capabilities": []
+      }
+    },
+    {
+      "version": 1,
+      "type": "heartbeat",
+      "payload": null
+    }
+  ],
+  "rejectedCommands": [
+    {
+      "version": 1,
+      "type": "shell.run",
+      "payload": {
+        "command": "ls"
+      }
+    },
+    {
+      "version": 1,
+      "type": "hello",
+      "payload": {
+        "extensionVersion": "0.1.0"
+      }
+    },
+    {
+      "version": 1,
+      "type": "heartbeat",
+      "payload": {
+        "extra": 1
+      }
+    },
+    {
+      "version": 1,
+      "type": "",
+      "payload": null
+    }
+  ],
+  "replies": [
+    {
+      "version": 1,
+      "type": "welcome",
+      "payload": {
+        "appVersion": "0.1.0",
+        "capabilities": []
+      }
+    },
+    {
+      "version": 1,
+      "type": "heartbeat.ack",
+      "payload": null
+    },
+    {
+      "version": 1,
+      "type": "error",
+      "payload": {
+        "code": "APP_UNAVAILABLE",
+        "message": "not running"
+      }
+    }
+  ],
+  "rejectedReplies": [
+    {
+      "version": 1,
+      "type": "welcome",
+      "payload": {}
+    },
+    {
+      "version": 1,
+      "type": "error",
+      "payload": {
+        "code": "OTHER",
+        "message": "x"
+      }
+    },
+    {
+      "version": 1,
+      "type": "error",
+      "payload": null
+    },
+    {
+      "version": 1,
+      "type": "unknown",
+      "payload": null
+    },
+    null
+  ]
+}

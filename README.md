@@ -17,6 +17,7 @@ whether a change belongs in the core or in a source adapter.
 ```text
 apps/
   desktop/               Native Rust desktop app (egui/eframe) — the main product.
+  native-host/           Small program the browser starts to reach the desktop app.
   extension-instagram/   MV3 browser companion for Instagram — source-specific, not core.
 crates/
   core/                  Domain model (SourceAccount, ContentItem, ...) and SourceRegistry.
@@ -25,6 +26,7 @@ crates/
   archive/               ArchiveFlow ids (`af_*`), typed per entity kind.
   database/              SQLite schema, migrations and repositories. The only place with SQL.
   search/                Search index contract with an in-memory reference implementation.
+  companion/             Local connection between extensions and app: server, relay, browser setup.
   protocol/              Desktop side of the extension ↔ desktop protocol.
   task-engine/           Generic task/job DAG primitives. Download is just one task kind.
   settings/              Versioned settings: schema, defaults, validation, atomic storage.
@@ -72,13 +74,17 @@ pnpm dev:extension-instagram   # rebuilds dist/development on every change
 pnpm build                     # release build in dist/production
 ```
 
+To connect the extension, build the native host next to the app with
+`pnpm dev:desktop`, then choose "Browser einrichten" in the app's settings.
+This writes one file into the configuration of each installed Chromium browser.
+
 Load the folder below `apps/extension-instagram/dist/` as an unpacked
-extension in Chromium. The browser test loads the release build and never
-contacts Instagram:
+extension in Chromium. The browser tests load the release build, use
+temporary profiles and never contact Instagram:
 
 ```bash
 pnpm --filter @archiveflow/extension-instagram exec playwright install chromium
-pnpm --filter @archiveflow/extension-instagram test:e2e
+pnpm test:e2e
 ```
 
 Run the format, lint, type and test checks for both sides:
