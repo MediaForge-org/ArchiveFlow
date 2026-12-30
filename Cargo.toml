@@ -13,6 +13,7 @@ repository = "https://github.com/MediaForge-org/ArchiveFlow"
 af-archive = { path = "crates/archive" }
 af-core = { path = "crates/core" }
 af-database = { path = "crates/database" }
+af-diagnostics = { path = "crates/diagnostics" }
 af-hashing = { path = "crates/hashing" }
 af-media-model = { path = "crates/media-model" }
 af-settings = { path = "crates/settings" }
@@ -28,6 +29,7 @@ egui_extras = "0.38"
 egui_kittest = "0.38"
 hex = "0.4"
 jiff = { version = "0.2", features = ["serde"] }
+regex = "1"
 rusqlite = { version = "0.43", features = ["bundled"] }
 rusqlite_migration = "2.9"
 serde = { version = "1", features = ["derive"] }

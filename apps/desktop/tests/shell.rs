@@ -4,6 +4,7 @@ use std::thread::sleep;
 use std::time::Duration;
 
 use af_desktop::{app::App, paths::AppPaths, route::Route, sources, theme};
+use af_diagnostics::{ErrorClass, LogConfig, LogEvent, Logger};
 use af_settings::{Quality, SettingsStore};
 use eframe::egui::{Key, Vec2};
 use egui_kittest::kittest::Queryable;
@@ -30,6 +31,7 @@ fn harness_in(size: Vec2, directory: TempDir) -> Harness<'static> {
                     ui.ctx().clone(),
                     sources::registry().unwrap(),
                     paths(&directory),
+                    Logger::start(LogConfig::new(paths(&directory).log)).unwrap(),
                 )
             })
             .show(ui);
@@ -151,6 +153,7 @@ fn settings_are_saved_to_disk_and_can_be_reset() {
 #[test]
 fn a_damaged_settings_file_is_reported_and_does_not_stop_the_app() {
     let directory = tempfile::tempdir().unwrap();
+    let log = paths(&directory).log;
     let path = paths(&directory).settings;
     std::fs::write(&path, "kaputt").unwrap();
     let mut harness = harness_in(Vec2::new(1200.0, 780.0), directory);
@@ -162,4 +165,11 @@ fn a_damaged_settings_file_is_reported_and_does_not_stop_the_app() {
     let loaded = SettingsStore::new(path).load();
     assert!(loaded.problem.is_none());
     assert_eq!(loaded.settings.basic.quality, Quality::Maximum);
+
+    // The writer thread is long done with the event of the first load.
+    let logged = std::fs::read_to_string(log).unwrap();
+    assert!(logged
+        .lines()
+        .map(|line| serde_json::from_str::<LogEvent>(line).unwrap())
+        .any(|event| event.error_class == Some(ErrorClass::Integrity)));
 }

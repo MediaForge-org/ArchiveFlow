@@ -68,6 +68,10 @@ fn advanced(ui: &mut Ui, editor: &mut Editor) {
         )
         .labelled_by(label.id);
     });
+    ui.checkbox(
+        &mut advanced.redact_paths_in_logs,
+        "Dateipfade in Logs unkenntlich machen",
+    );
 }
 
 /// Returns `true` when the user wants to save.

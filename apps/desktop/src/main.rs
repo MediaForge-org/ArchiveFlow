@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use af_desktop::{app::App, paths::AppPaths, sources, theme};
+use af_diagnostics::{LogConfig, Logger};
 use eframe::egui::ViewportBuilder;
 
 fn main() -> eframe::Result {
@@ -17,10 +18,15 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| {
             theme::apply(&cc.egui_ctx);
+            let paths = AppPaths::for_user()?;
+            // The app stays usable without a log file.
+            let logger = Logger::start(LogConfig::new(paths.log.clone()))
+                .unwrap_or_else(|_| Logger::disabled());
             Ok(Box::new(App::new(
                 cc.egui_ctx.clone(),
                 sources::registry()?,
-                AppPaths::for_user()?,
+                paths,
+                logger,
             )))
         }),
     )

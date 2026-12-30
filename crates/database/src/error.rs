@@ -1,3 +1,4 @@
+use af_diagnostics::{Classify, ErrorClass};
 use rusqlite::ffi;
 use thiserror::Error;
 
@@ -19,6 +20,8 @@ pub enum DatabaseError {
     NewerSchema,
     #[error("the database could not be migrated")]
     Migration(#[source] rusqlite_migration::Error),
+    #[error("the database folder could not be created")]
+    Folder(#[source] std::io::Error),
     #[error("database access failed")]
     Sqlite(#[source] rusqlite::Error),
 }
@@ -49,6 +52,29 @@ impl From<rusqlite_migration::Error> for DatabaseError {
                 rusqlite_migration::MigrationDefinitionError::DatabaseTooFarAhead,
             ) => Self::NewerSchema,
             other => Self::Migration(other),
+        }
+    }
+}
+
+impl Classify for DatabaseError {
+    fn class(&self) -> ErrorClass {
+        match self {
+            Self::Folder(_) => ErrorClass::FileSystem,
+            _ => ErrorClass::Database,
+        }
+    }
+
+    fn code(&self) -> &'static str {
+        match self {
+            Self::Conflict(_) => "conflict",
+            Self::BrokenReference(_) => "broken_reference",
+            Self::NotFound => "not_found",
+            Self::InvalidValue => "invalid_value",
+            Self::Corrupt(_) => "corrupt",
+            Self::NewerSchema => "newer_schema",
+            Self::Migration(_) => "migration",
+            Self::Folder(_) => "folder",
+            Self::Sqlite(_) => "sqlite",
         }
     }
 }

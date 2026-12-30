@@ -12,6 +12,7 @@ pub struct NoHomeDirectory;
 pub struct AppPaths {
     pub settings: PathBuf,
     pub database: PathBuf,
+    pub log: PathBuf,
 }
 
 impl AppPaths {
@@ -29,6 +30,7 @@ impl AppPaths {
         Self {
             settings: config.join("settings.json"),
             database: data.join("archive.db"),
+            log: data.join("logs/archiveflow.log"),
         }
     }
 }

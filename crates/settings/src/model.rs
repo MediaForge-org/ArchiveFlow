@@ -58,6 +58,8 @@ pub struct AdvancedSettings {
     pub parallel_downloads: u32,
     /// Downloads stop before less than this remains free.
     pub min_free_space_gib: u32,
+    /// Replace file paths in logs, because they often contain names.
+    pub redact_paths_in_logs: bool,
 }
 
 impl Default for AdvancedSettings {
@@ -65,6 +67,7 @@ impl Default for AdvancedSettings {
         Self {
             parallel_downloads: 2,
             min_free_space_gib: 10,
+            redact_paths_in_logs: true,
         }
     }
 }

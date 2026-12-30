@@ -1,3 +1,4 @@
+use af_diagnostics::{Classify, ErrorClass};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -12,6 +13,8 @@ pub enum SourceErrorCode {
     NotFound,
     UnsupportedCapability,
     NetworkError,
+    /// The source answered, but not in a form the adapter understands.
+    InvalidResponse,
     Cancelled,
     Unknown,
 }
@@ -42,6 +45,35 @@ impl SourceError {
     }
 }
 
+impl Classify for SourceError {
+    fn class(&self) -> ErrorClass {
+        match self.code {
+            SourceErrorCode::AuthRequired | SourceErrorCode::AuthExpired => ErrorClass::Session,
+            SourceErrorCode::RateLimited
+            | SourceErrorCode::NotFound
+            | SourceErrorCode::NetworkError => ErrorClass::Network,
+            SourceErrorCode::InvalidResponse => ErrorClass::Parser,
+            SourceErrorCode::UnsupportedCapability
+            | SourceErrorCode::Cancelled
+            | SourceErrorCode::Unknown => ErrorClass::Internal,
+        }
+    }
+
+    fn code(&self) -> &'static str {
+        match self.code {
+            SourceErrorCode::AuthRequired => "auth_required",
+            SourceErrorCode::AuthExpired => "auth_expired",
+            SourceErrorCode::RateLimited => "rate_limited",
+            SourceErrorCode::NotFound => "not_found",
+            SourceErrorCode::UnsupportedCapability => "unsupported_capability",
+            SourceErrorCode::NetworkError => "network_error",
+            SourceErrorCode::InvalidResponse => "invalid_response",
+            SourceErrorCode::Cancelled => "cancelled",
+            SourceErrorCode::Unknown => "unknown",
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -52,6 +84,13 @@ mod tests {
         assert_eq!(error.code, SourceErrorCode::RateLimited);
         assert_eq!(error.retry_after_ms, Some(5000));
         assert_eq!(error.to_string(), "too many requests");
+    }
+
+    #[test]
+    fn classifies_malformed_answers_as_parser_errors() {
+        let error = SourceError::new(SourceErrorCode::InvalidResponse, "no items");
+        assert_eq!(error.class(), ErrorClass::Parser);
+        assert_eq!(Classify::code(&error), "invalid_response");
     }
 
     #[test]

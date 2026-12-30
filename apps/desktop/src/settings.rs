@@ -3,6 +3,7 @@
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread;
 
+use af_diagnostics::{LogEvent, Logger, Subsystem};
 use af_settings::{LoadedSettings, Settings, SettingsError, SettingsStore};
 use eframe::egui;
 
@@ -47,6 +48,7 @@ impl Editor {
 
 pub struct SettingsState {
     store: SettingsStore,
+    logger: Logger,
     ctx: egui::Context,
     sender: Sender<Event>,
     events: Receiver<Event>,
@@ -56,10 +58,11 @@ pub struct SettingsState {
 
 impl SettingsState {
     /// Starts loading and repaints `ctx` once the settings are available.
-    pub fn start(ctx: egui::Context, store: SettingsStore) -> Self {
+    pub fn start(ctx: egui::Context, store: SettingsStore, logger: Logger) -> Self {
         let (sender, events) = channel();
         let state = Self {
             store,
+            logger,
             ctx,
             sender,
             events,
@@ -85,6 +88,14 @@ impl SettingsState {
     pub fn poll(&mut self) -> Option<Notice> {
         match self.events.try_recv().ok()? {
             Event::Loaded(LoadedSettings { settings, problem }) => {
+                self.apply(&settings);
+                if let Some(problem) = &problem {
+                    self.logger.log(LogEvent::failure(
+                        Subsystem::Settings,
+                        "settings file is unusable",
+                        problem,
+                    ));
+                }
                 self.editor = Some(Editor {
                     draft: settings.clone(),
                     saved: settings,
@@ -94,6 +105,14 @@ impl SettingsState {
                 None
             }
             Event::Saved(settings, result) => {
+                match &result {
+                    Ok(()) => self.apply(&settings),
+                    Err(error) => self.logger.log(LogEvent::failure(
+                        Subsystem::Settings,
+                        "settings could not be saved",
+                        error,
+                    )),
+                }
                 let editor = self.editor.as_mut()?;
                 editor.saving = false;
                 match result {
@@ -106,6 +125,12 @@ impl SettingsState {
                 }
             }
         }
+    }
+
+    /// Puts settings into effect that other parts of the app depend on.
+    fn apply(&self, settings: &Settings) {
+        self.logger
+            .set_redact_paths(settings.advanced.redact_paths_in_logs);
     }
 
     fn spawn(&self, work: impl FnOnce(&SettingsStore) -> Event + Send + 'static) {

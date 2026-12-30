@@ -111,6 +111,10 @@ Mehrere MediaReferences/Sources dürfen auf denselben MediaAsset/PhysicalBlob ve
 
 Keine Pflicht-Cloud. SQLite enthält keine riesigen Medienblobs. Dateien bleiben im Dateisystem und werden über ArchiveFlow-IDs/Hashes referenziert. Dateipfade können sich ändern.
 
+## Logs und Fehler
+
+Logs bleiben lokal und laufen immer über `crates/diagnostics`. Dort werden Zugangsdaten und persönliche Daten vor dem Schreiben entfernt. Öffentliche Fehlertypen implementieren `Classify` mit Fehlerklasse und stabilem Code. Ereignisse, die zu einem Job gehören, tragen dessen `TaskJobId` als Korrelations-ID.
+
 ## UI-Regel
 
 Gemeinsame UI kennt Sources über Capabilities und UI-Slots. Beispiel: Instagram darf Stories/Highlights-Slots anbieten; Reddit kann Communities/Comments ergänzen; YouTube Playlists/Livestreams. Gemeinsame Screens werden nicht geforkt.
