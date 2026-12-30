@@ -27,6 +27,7 @@ crates/
   search/                Search index contract with an in-memory reference implementation.
   protocol/              Desktop side of the extension ↔ desktop protocol.
   task-engine/           Generic task/job DAG primitives. Download is just one task kind.
+  settings/              Versioned settings: schema, defaults, validation, atomic storage.
   storage/               Content-addressed physical blob path resolution.
   media-probe/           Media technical-property probing contract.
   thumbnail/             Thumbnail sizing.

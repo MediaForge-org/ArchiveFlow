@@ -29,7 +29,7 @@ pub fn status_bar(ui: &mut Ui, health: &mut HealthMonitor) {
                     }
                 };
                 if retry {
-                    *health = HealthMonitor::start(ui.ctx().clone());
+                    health.retry();
                 }
             });
         });

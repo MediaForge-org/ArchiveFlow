@@ -2,17 +2,24 @@
 //! empty state instead of placeholder values.
 
 mod overview;
+mod settings;
 
 use af_core::SourceRegistry;
 use eframe::egui::Ui;
 
 use crate::route::Route;
+use crate::settings::SettingsState;
 use crate::ui::{card, empty_state};
 
-pub fn show(ui: &mut Ui, route: Route, sources: &SourceRegistry) {
-    if route == Route::Overview {
-        return overview::show(ui, sources);
+pub fn show(ui: &mut Ui, route: Route, sources: &SourceRegistry, settings: &mut SettingsState) {
+    match route {
+        Route::Overview => overview::show(ui, sources),
+        Route::Settings => settings::show(ui, settings),
+        _ => empty_page(ui, route, sources),
     }
+}
+
+fn empty_page(ui: &mut Ui, route: Route, sources: &SourceRegistry) {
     let (title, description) = if route.is_supported(sources) {
         empty_text(route)
     } else {
@@ -38,18 +45,7 @@ fn empty_text(route: Route) -> (&'static str, &'static str) {
             "Kein Speicherort",
             "Es ist noch kein Archivordner eingerichtet.",
         ),
-        Route::Settings => (
-            "Keine Einstellungen",
-            "Es gibt noch nichts, das du anpassen kannst.",
-        ),
-        Route::Overview
-        | Route::AllMedia
-        | Route::Following
-        | Route::Saved
-        | Route::Posts
-        | Route::ShortVideos
-        | Route::Stories
-        | Route::Highlights => (
+        _ => (
             "Keine Einträge",
             "Archivierte Inhalte erscheinen hier, sobald es welche gibt.",
         ),

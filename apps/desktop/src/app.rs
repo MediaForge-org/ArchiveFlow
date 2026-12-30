@@ -1,32 +1,45 @@
 use af_core::SourceRegistry;
+use af_settings::SettingsStore;
 use eframe::egui::{self, CentralPanel, Frame, ScrollArea, Ui};
 
 use crate::health::HealthMonitor;
+use crate::paths::AppPaths;
 use crate::route::Route;
+use crate::settings::{Notice, SettingsState};
 use crate::theme::{color, space};
-use crate::ui::Toasts;
+use crate::ui::{Status, Toasts};
 use crate::{pages, shell};
 
 pub struct App {
     route: Route,
     sources: SourceRegistry,
     health: HealthMonitor,
+    settings: SettingsState,
     about_open: bool,
     toasts: Toasts,
 }
 
 impl App {
-    pub fn new(ctx: egui::Context, sources: SourceRegistry) -> Self {
+    pub fn new(ctx: egui::Context, sources: SourceRegistry, paths: AppPaths) -> Self {
+        let health = HealthMonitor::start(ctx.clone(), paths.database, &sources);
         Self {
             route: Route::default(),
             sources,
-            health: HealthMonitor::start(ctx),
+            health,
+            settings: SettingsState::start(ctx, SettingsStore::new(paths.settings)),
             about_open: false,
             toasts: Toasts::default(),
         }
     }
 
     pub fn show(&mut self, ui: &mut Ui) {
+        match self.settings.poll() {
+            Some(Notice::Saved) => self
+                .toasts
+                .push(Status::Success, "Einstellungen gespeichert"),
+            Some(Notice::SaveFailed(message)) => self.toasts.push(Status::Error, message),
+            None => {}
+        }
         shell::sidebar(ui, &mut self.route);
         shell::status_bar(ui, &mut self.health);
         CentralPanel::default()
@@ -38,7 +51,9 @@ impl App {
                 ScrollArea::vertical()
                     .id_salt(self.route)
                     .auto_shrink(false)
-                    .show(ui, |ui| pages::show(ui, self.route, &self.sources));
+                    .show(ui, |ui| {
+                        pages::show(ui, self.route, &self.sources, &mut self.settings)
+                    });
             });
         if self.about_open {
             shell::about_dialog(
