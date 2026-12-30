@@ -1,18 +1,49 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../App";
 
-describe("extension popup App", () => {
-  it("shows a real disconnected status instead of a fabricated connected state", () => {
+const sendMessage = vi.fn();
+const openOptionsPage = vi.fn();
+
+beforeEach(() => {
+  sendMessage.mockReset();
+  openOptionsPage.mockReset();
+  vi.stubGlobal("chrome", { runtime: { sendMessage, openOptionsPage } });
+});
+
+function replyWithStatus(lastPage: { path: string } | null) {
+  sendMessage.mockResolvedValue({
+    ok: true,
+    value: { version: "1.2.3", desktop: "disconnected", lastPage },
+  });
+}
+
+describe("popup", () => {
+  it("shows the status reported by the service worker", async () => {
+    replyWithStatus({ path: "/someone/" });
     render(<App />);
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Not connected to ArchiveFlow Desktop yet.",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Status wird geladen");
+    expect(await screen.findByText("/someone/")).toBeInTheDocument();
+    expect(screen.getByText("Nicht verbunden")).toBeInTheDocument();
+    expect(screen.getByText("1.2.3")).toBeInTheDocument();
   });
 
-  it("identifies Instagram as source #1, not the core, in its own UI", () => {
+  it("shows an error and recovers on retry", async () => {
+    sendMessage.mockResolvedValueOnce({ ok: false, error: "kaputt" });
     render(<App />);
-    expect(screen.getByText("Source #1. Not the core.")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("kaputt");
+
+    replyWithStatus(null);
+    fireEvent.click(screen.getByRole("button", { name: "Erneut versuchen" }));
+    expect(await screen.findByText("Noch keine geöffnet")).toBeInTheDocument();
+  });
+
+  it("opens the options page", async () => {
+    replyWithStatus(null);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Statusseite öffnen" }));
+    expect(openOptionsPage).toHaveBeenCalledOnce();
+    await screen.findByText("Noch keine geöffnet");
   });
 });

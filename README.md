@@ -47,7 +47,7 @@ the shared crates.
 - **Desktop, crates and sources**: Rust (Cargo workspace), egui/eframe,
   `rustfmt`, `clippy`, `cargo test`, `egui_kittest` for UI tests.
 - **Browser companion**: TypeScript, React, Chromium Manifest V3, pnpm
-  workspace, Vite, Vitest, ESLint, Prettier.
+  workspace, Vite, Vitest, Playwright, ESLint, Prettier.
 
 Why the desktop app is native Rust is recorded in
 [`docs/decisions/0001-native-rust-desktop-mit-egui.md`](docs/decisions/0001-native-rust-desktop-mit-egui.md).
@@ -65,7 +65,17 @@ Instagram browser companion (needs Node and pnpm):
 
 ```bash
 pnpm install
-pnpm dev:extension-instagram
+pnpm dev:extension-instagram   # rebuilds dist/development on every change
+pnpm build                     # release build in dist/production
+```
+
+Load the folder below `apps/extension-instagram/dist/` as an unpacked
+extension in Chromium. The browser test loads the release build and never
+contacts Instagram:
+
+```bash
+pnpm --filter @archiveflow/extension-instagram exec playwright install chromium
+pnpm --filter @archiveflow/extension-instagram test:e2e
 ```
 
 Run the format, lint, type and test checks for both sides:

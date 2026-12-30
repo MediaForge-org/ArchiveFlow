@@ -2,13 +2,18 @@
   "name": "@archiveflow/extension-instagram",
   "private": true,
   "version": "0.1.0",
-  "description": "MV3 browser companion for the Instagram source. UI-only shell for P001 — no page scraping or Instagram network access yet.",
+  "description": "MV3 browser companion for the Instagram source. Reports the open page to the desktop app, contains no download logic.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "dev": "pnpm run --parallel \"/^watch:/\"",
+    "watch:pages": "vite build --mode development --watch",
+    "watch:content": "vite build --mode development --watch --config vite.content.config.ts",
+    "build": "pnpm typecheck && pnpm bundle --mode production",
+    "build:dev": "pnpm typecheck && pnpm bundle --mode development",
+    "bundle": "node scripts/bundle.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@archiveflow/protocol": "workspace:*",
@@ -16,9 +21,11 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/chrome": "^0.0.287",
+    "@types/node": "^22.20.1",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.3.4",
