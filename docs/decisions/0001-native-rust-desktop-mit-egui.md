@@ -17,6 +17,7 @@ Verglichen wurden Slint und egui anhand desselben Library-Screens mit 10.000 Tes
 
 - Eine Sprache und ein Datenmodell in der Desktop-App; WebView und Tauri-Systempakete entfallen.
 - Adapter-Methoden sind synchron und dürfen blockieren. Sie werden aus Workern aufgerufen, nie aus dem UI-Thread.
+- Icons kommen aus der Phosphor-Schrift (`egui-phosphor`), weil egui keine vollständige Icon-Schrift mitliefert.
 - egui zeichnet im Immediate Mode. Aufwendigere Komponenten wie Medienkarten werden selbst gezeichnet, große Listen müssen virtualisiert werden (`ScrollArea::show_rows`).
 - Videowiedergabe ist in egui nicht enthalten und wird im Viewer-Paket (P042) gesondert entschieden.
 - App-Icon und Installer-Pakete fehlen noch und gehören zu P066.

@@ -1,85 +1,59 @@
-use eframe::egui::{self, CentralPanel, Frame, RichText, Ui};
+use af_core::SourceRegistry;
+use eframe::egui::{self, CentralPanel, Frame, ScrollArea, Ui};
 
-use crate::health::{HealthMonitor, HealthState};
-use crate::{theme, ui};
+use crate::health::HealthMonitor;
+use crate::route::Route;
+use crate::theme::{color, space};
+use crate::ui::Toasts;
+use crate::{pages, shell};
 
 pub struct App {
+    route: Route,
+    sources: SourceRegistry,
     health: HealthMonitor,
+    about_open: bool,
+    toasts: Toasts,
 }
 
 impl App {
-    pub fn new(ctx: egui::Context) -> Self {
+    pub fn new(ctx: egui::Context, sources: SourceRegistry) -> Self {
         Self {
+            route: Route::default(),
+            sources,
             health: HealthMonitor::start(ctx),
+            about_open: false,
+            toasts: Toasts::default(),
         }
     }
 
-    fn content(&mut self, ui: &mut Ui) {
-        ui.heading("ArchiveFlow");
-        ui.label(
-            RichText::new("Source-neutral social media archive manager.").color(theme::TEXT_MUTED),
-        );
-        ui.add_space(theme::SPACING);
-
-        match self.health.poll() {
-            HealthState::Checking => ui::loading_state(ui, "Checking app health…"),
-            HealthState::Healthy(status) => {
-                ui.label(format!("Status: ok (v{})", status.app_version))
-                    .on_hover_text(format!("Build fingerprint: {}", status.build_fingerprint));
-            }
-            HealthState::Failed(error) => {
-                if ui::error_state(ui, &error.to_string()) {
-                    self.health = HealthMonitor::start(ui.ctx().clone());
-                }
-            }
+    pub fn show(&mut self, ui: &mut Ui) {
+        shell::sidebar(ui, &mut self.route);
+        shell::status_bar(ui, &mut self.health);
+        CentralPanel::default()
+            .frame(Frame::new().fill(color::BACKGROUND).inner_margin(space::L))
+            .show(ui, |ui| {
+                shell::header(ui, self.route, &mut self.about_open);
+                ui.add_space(space::M);
+                // One scroll position per page.
+                ScrollArea::vertical()
+                    .id_salt(self.route)
+                    .auto_shrink(false)
+                    .show(ui, |ui| pages::show(ui, self.route, &self.sources));
+            });
+        if self.about_open {
+            shell::about_dialog(
+                ui.ctx(),
+                &mut self.about_open,
+                &mut self.health,
+                &mut self.toasts,
+            );
         }
-
-        ui.add_space(theme::SPACING);
-        ui::empty_state(
-            ui,
-            "No sources registered yet",
-            "Source adapters are registered by the app shell in a later package.",
-        );
+        self.toasts.show(ui.ctx());
     }
 }
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-        CentralPanel::default()
-            .frame(
-                Frame::new()
-                    .fill(theme::BACKGROUND)
-                    .inner_margin(theme::SPACING),
-            )
-            .show(ui, |ui| self.content(ui));
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use egui_kittest::kittest::Queryable;
-    use egui_kittest::Harness;
-
-    use super::*;
-
-    #[test]
-    fn shows_health_and_an_honest_empty_state() {
-        let mut app: Option<App> = None;
-        let mut harness = Harness::new_ui(move |ui| {
-            app.get_or_insert_with(|| App::new(ui.ctx().clone()))
-                .content(ui);
-        });
-
-        let expected = format!("Status: ok (v{})", env!("CARGO_PKG_VERSION"));
-        for _ in 0..200 {
-            harness.step();
-            if harness.query_by_label(&expected).is_some() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(5));
-        }
-
-        harness.get_by_label(&expected);
-        harness.get_by_label("No sources registered yet");
+        self.show(ui);
     }
 }

@@ -1,6 +1,6 @@
 use eframe::egui::{RichText, Ui};
 
-use crate::theme;
+use crate::theme::color;
 
 pub fn loading_state(ui: &mut Ui, label: &str) {
     ui.horizontal(|ui| {
@@ -12,7 +12,7 @@ pub fn loading_state(ui: &mut Ui, label: &str) {
 pub fn empty_state(ui: &mut Ui, title: &str, description: &str) {
     ui.vertical_centered(|ui| {
         ui.label(RichText::new(title).strong());
-        ui.label(RichText::new(description).color(theme::TEXT_MUTED));
+        ui.label(RichText::new(description).color(color::TEXT_MUTED));
     });
 }
 
@@ -20,8 +20,8 @@ pub fn empty_state(ui: &mut Ui, title: &str, description: &str) {
 #[must_use]
 pub fn error_state(ui: &mut Ui, message: &str) -> bool {
     ui.vertical_centered(|ui| {
-        ui.label(RichText::new(message).color(theme::ERROR));
-        ui.button("Retry").clicked()
+        ui.label(RichText::new(message).color(color::ERROR));
+        ui.button("Erneut versuchen").clicked()
     })
     .inner
 }
@@ -61,7 +61,7 @@ mod tests {
     fn error_state_retries_on_click() {
         let mut harness = error_harness();
         harness.get_by_label("Could not reach the source.");
-        harness.get_by_label("Retry").click();
+        harness.get_by_label("Erneut versuchen").click();
         harness.run();
         assert_eq!(*harness.state(), 1);
     }

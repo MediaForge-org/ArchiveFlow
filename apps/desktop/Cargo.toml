@@ -5,13 +5,22 @@ edition.workspace = true
 license.workspace = true
 description = "ArchiveFlow Desktop — source-neutral social media archive manager"
 
+[lib]
+name = "af_desktop"
+path = "src/lib.rs"
+
 [[bin]]
 name = "archiveflow"
 path = "src/main.rs"
 
 [dependencies]
+af-core.workspace = true
 af-hashing.workspace = true
+af-source-instagram.workspace = true
+af-source-sdk.workspace = true
 eframe.workspace = true
+egui-phosphor.workspace = true
+egui_extras.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

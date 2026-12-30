@@ -14,10 +14,13 @@ af-archive = { path = "crates/archive" }
 af-core = { path = "crates/core" }
 af-hashing = { path = "crates/hashing" }
 af-media-model = { path = "crates/media-model" }
+af-source-instagram = { path = "sources/instagram" }
 af-source-sdk = { path = "crates/source-sdk" }
 
 # Externe Crates
 eframe = "0.38"
+egui-phosphor = "0.15"
+egui_extras = "0.38"
 egui_kittest = "0.38"
 hex = "0.4"
 jiff = { version = "0.2", features = ["serde"] }

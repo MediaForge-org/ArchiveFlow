@@ -1,13 +1,7 @@
-//! ArchiveFlow Desktop: native egui application.
-
 // No additional console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod app;
-mod health;
-mod theme;
-mod ui;
-
+use af_desktop::{app::App, sources, theme};
 use eframe::egui::ViewportBuilder;
 
 fn main() -> eframe::Result {
@@ -23,7 +17,10 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| {
             theme::apply(&cc.egui_ctx);
-            Ok(Box::new(app::App::new(cc.egui_ctx.clone())))
+            Ok(Box::new(App::new(
+                cc.egui_ctx.clone(),
+                sources::registry()?,
+            )))
         }),
     )
 }
