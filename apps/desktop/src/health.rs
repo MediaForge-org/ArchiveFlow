@@ -7,6 +7,7 @@ use std::thread;
 
 use af_core::{SourceDescriptor, SourceRegistry};
 use af_database::{Database, DatabaseError};
+use af_diagnostics::{LogEvent, Logger, Subsystem};
 use af_source_sdk::SourceAdapter;
 use eframe::egui;
 use thiserror::Error;
@@ -49,22 +50,29 @@ pub struct HealthMonitor {
     ctx: egui::Context,
     database: PathBuf,
     sources: Vec<SourceDescriptor>,
+    logger: Logger,
     state: HealthState,
     result: Receiver<Result<HealthStatus, HealthError>>,
 }
 
 impl HealthMonitor {
     /// Starts the check and repaints `ctx` once the result is available.
-    pub fn start(ctx: egui::Context, database: PathBuf, sources: &SourceRegistry) -> Self {
+    pub fn start(
+        ctx: egui::Context,
+        database: PathBuf,
+        sources: &SourceRegistry,
+        logger: Logger,
+    ) -> Self {
         let sources: Vec<_> = sources
             .iter()
             .map(|adapter| SourceDescriptor::from(adapter.as_ref() as &dyn SourceAdapter))
             .collect();
-        let result = spawn_check(&ctx, &database, &sources);
+        let result = spawn_check(&ctx, &database, &sources, &logger);
         Self {
             ctx,
             database,
             sources,
+            logger,
             state: HealthState::Checking,
             result,
         }
@@ -72,7 +80,7 @@ impl HealthMonitor {
 
     pub fn retry(&mut self) {
         self.state = HealthState::Checking;
-        self.result = spawn_check(&self.ctx, &self.database, &self.sources);
+        self.result = spawn_check(&self.ctx, &self.database, &self.sources, &self.logger);
     }
 
     pub fn poll(&mut self) -> &HealthState {
@@ -94,12 +102,19 @@ fn spawn_check(
     ctx: &egui::Context,
     database: &Path,
     sources: &[SourceDescriptor],
+    logger: &Logger,
 ) -> Receiver<Result<HealthStatus, HealthError>> {
     let (sender, result) = channel();
     let (ctx, database, sources) = (ctx.clone(), database.to_owned(), sources.to_owned());
+    let logger = logger.clone();
     thread::spawn(move || {
         // Sending fails only if the monitor was dropped in the meantime.
-        let _ = sender.send(check(env!("CARGO_PKG_VERSION"), &database, &sources));
+        let _ = sender.send(check(
+            env!("CARGO_PKG_VERSION"),
+            &database,
+            &sources,
+            &logger,
+        ));
         ctx.request_repaint();
     });
     result
@@ -109,21 +124,29 @@ fn check(
     app_version: &str,
     database: &Path,
     sources: &[SourceDescriptor],
+    logger: &Logger,
 ) -> Result<HealthStatus, HealthError> {
     if app_version.trim().is_empty() {
         return Err(HealthError::MissingVersion);
     }
-    if let Some(directory) = database.parent() {
-        std::fs::create_dir_all(directory).map_err(|_| HealthError::DatabaseUnavailable)?;
-    }
-    Database::open(database)?.write(|db| {
-        sources
-            .iter()
-            .try_for_each(|source| db.sources().save(source))
+    register_sources(database, sources).inspect_err(|error| {
+        logger.log(LogEvent::failure(
+            Subsystem::Database,
+            "archive database is unavailable",
+            error,
+        ));
     })?;
     Ok(HealthStatus {
         app_version: app_version.to_string(),
         build_fingerprint: af_hashing::hash_bytes(app_version.as_bytes()).to_string(),
+    })
+}
+
+fn register_sources(database: &Path, sources: &[SourceDescriptor]) -> Result<(), DatabaseError> {
+    Database::open(database)?.write(|db| {
+        sources
+            .iter()
+            .try_for_each(|source| db.sources().save(source))
     })
 }
 
@@ -139,7 +162,13 @@ mod tests {
         let path = directory.path().join("data/archive.db");
         let source = SourceDescriptor::from(&DummyAdapter::new("dummy") as &dyn SourceAdapter);
 
-        let status = check("0.1.0", &path, std::slice::from_ref(&source)).unwrap();
+        let status = check(
+            "0.1.0",
+            &path,
+            std::slice::from_ref(&source),
+            &Logger::disabled(),
+        )
+        .unwrap();
         assert_eq!(status.app_version, "0.1.0");
         assert_eq!(status.build_fingerprint.len(), 64);
         let database = Database::open(&path).unwrap();
@@ -150,12 +179,17 @@ mod tests {
     fn reports_failures_as_typed_errors() {
         let directory = tempfile::tempdir().unwrap();
         assert_eq!(
-            check("  ", &directory.path().join("archive.db"), &[]),
+            check(
+                "  ",
+                &directory.path().join("archive.db"),
+                &[],
+                &Logger::disabled()
+            ),
             Err(HealthError::MissingVersion)
         );
         // A folder is not a database.
         assert_eq!(
-            check("0.1.0", directory.path(), &[]),
+            check("0.1.0", directory.path(), &[], &Logger::disabled()),
             Err(HealthError::DatabaseUnavailable)
         );
     }
@@ -167,6 +201,7 @@ mod tests {
             ctx: egui::Context::default(),
             database: PathBuf::new(),
             sources: Vec::new(),
+            logger: Logger::disabled(),
             state: HealthState::Checking,
             result,
         };

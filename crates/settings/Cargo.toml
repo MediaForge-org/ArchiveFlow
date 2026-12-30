@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 af-archive.workspace = true
+af-diagnostics.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true

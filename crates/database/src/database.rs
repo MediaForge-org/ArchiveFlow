@@ -21,8 +21,11 @@ pub struct Database {
 }
 
 impl Database {
-    /// Opens or creates the database and migrates it.
+    /// Opens or creates the database, including its folder, and migrates it.
     pub fn open(path: &Path) -> Result<Self, DatabaseError> {
+        if let Some(directory) = path.parent() {
+            std::fs::create_dir_all(directory).map_err(DatabaseError::Folder)?;
+        }
         Self::prepare(Connection::open(path)?)
     }
 

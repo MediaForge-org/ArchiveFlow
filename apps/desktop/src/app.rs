@@ -1,4 +1,5 @@
 use af_core::SourceRegistry;
+use af_diagnostics::{LogEvent, Logger, Severity, Subsystem};
 use af_settings::SettingsStore;
 use eframe::egui::{self, CentralPanel, Frame, ScrollArea, Ui};
 
@@ -20,13 +21,22 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(ctx: egui::Context, sources: SourceRegistry, paths: AppPaths) -> Self {
-        let health = HealthMonitor::start(ctx.clone(), paths.database, &sources);
+    pub fn new(
+        ctx: egui::Context,
+        sources: SourceRegistry,
+        paths: AppPaths,
+        logger: Logger,
+    ) -> Self {
+        logger.log(
+            LogEvent::new(Severity::Info, Subsystem::App, "app started")
+                .with_field("version", env!("CARGO_PKG_VERSION")),
+        );
+        let health = HealthMonitor::start(ctx.clone(), paths.database, &sources, logger.clone());
         Self {
             route: Route::default(),
             sources,
             health,
-            settings: SettingsState::start(ctx, SettingsStore::new(paths.settings)),
+            settings: SettingsState::start(ctx, SettingsStore::new(paths.settings), logger),
             about_open: false,
             toasts: Toasts::default(),
         }

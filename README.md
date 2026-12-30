@@ -31,6 +31,7 @@ crates/
   storage/               Content-addressed physical blob path resolution.
   media-probe/           Media technical-property probing contract.
   thumbnail/             Thumbnail sizing.
+  diagnostics/           Local structured logs, redaction, rotation, error classes. No telemetry.
   hashing/               SHA-256 content hashing for blob identity and dedup.
 packages/
   protocol/              TypeScript side of the protocol, used by the extensions.
